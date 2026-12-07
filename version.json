@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-24",
+  "updated": "2026-12-07",
   "pages": {
     "index.html": {
       "version": "V3.14",
@@ -18,8 +18,8 @@
       "build": "20261113-01"
     },
     "grammaire.html": {
-      "version": "V1.25",
-      "build": "20261113-01"
+      "version": "V1.27",
+      "build": "20261207-04"
     },
     "orthographe.html": {
       "version": "V1.14",
@@ -36,6 +36,10 @@
     "geographie.html": {
       "version": "V2.1",
       "build": "20261124-01"
+    },
+    "grammaire-test.html": {
+      "version": "V1.27",
+      "build": "20261207-03"
     }
   }
 }
