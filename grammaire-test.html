@@ -53,7 +53,7 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 @media(max-width:680px){.controls{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}.wrap{padding:6px 7px 34px}.hero,.exercise{padding:10px}.sentence{min-height:88px;padding:10px;font-size:clamp(19px,5.2vw,26px)}}
 </style>
 <script>
-(function(){var PAGE="grammaire-test.html",BUILD="20261207-01";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
+(function(){var PAGE="grammaire-test.html",BUILD="20261207-02";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
 </script>
 <script src="grammaire-data.js?build=20261021-01"></script>
 </head>
@@ -850,7 +850,7 @@ const FAMILY_CASES=[
  {type:"phrase",label:"Complète la phrase",prompt:"Choisis le mot de la famille qui complète correctement la phrase.",sentence:"Après la tempête, la route est très ______.",choices:["neige","neiger","neigeux","enneigée","enneigement"],answers:["enneigée"],hint1:"La phrase décrit la route.",hint2:"Il faut un adjectif accordé avec « route »."},
  {type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « dent ».",choices:["dent","dentiste","dentaire","dentition","édenté","bouche","danse","manger"],answers:["dent","dentiste","dentaire","dentition","édenté"],hint1:"Tous les bons mots gardent un lien direct avec les dents.",hint2:"Sélectionne plusieurs mots : il y en a cinq."},
  {type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « chant ».",choices:["chant","chanter","chanteur","chanson","chantonner","chantier","musique","voix"],answers:["chant","chanter","chanteur","chanson","chantonner"],hint1:"Cherche la base « chant » ET un lien de sens.",hint2:"« Chantier » ressemble beaucoup, mais il ne fait pas partie de cette famille."},
- {type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « terre ».",choices:["terre","terrain","terrestre","atterrir","terrien","terrible","terrain de jeu","sol"],answers:["terre","terrain","terrestre","atterrir","terrien"],hint1:"Les bons mots gardent l’idée de terre.",hint2:"« Terrible » ressemble visuellement, mais n’a pas le même lien de sens."}
+ {type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « terre ».",choices:["terre","terrain","terrestre","atterrir","terrien","terrible","terreur","sol"],answers:["terre","terrain","terrestre","atterrir","terrien"],hint1:"Les bons mots gardent l’idée de terre.",hint2:"« Terrible » ressemble visuellement, mais n’a pas le même lien de sens."}
 ];
 let familyStats={asked:0,correct:0,points:0};
 let familyCurrent=null,familySelected=new Set(),familyHelpStep=0,familyFinished=false;
