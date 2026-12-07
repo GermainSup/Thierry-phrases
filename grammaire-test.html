@@ -53,7 +53,7 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 @media(max-width:680px){.controls{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}.wrap{padding:6px 7px 34px}.hero,.exercise{padding:10px}.sentence{min-height:88px;padding:10px;font-size:clamp(19px,5.2vw,26px)}}
 </style>
 <script>
-(function(){var PAGE="grammaire-test.html",BUILD="20261207-02";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
+(function(){var PAGE="grammaire-test.html",BUILD="20261207-03";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
 </script>
 <script src="grammaire-data.js?build=20261021-01"></script>
 </head>
@@ -180,7 +180,7 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 <div id="history" class="history"></div>
 </section>
 </div>
-<div class="versionGitHub">GitHub · Grammaire TEST V1.26</div>
+<div class="versionGitHub">GitHub · Grammaire TEST V1.27</div>
 <script>
 (function(){
 "use strict";
@@ -851,6 +851,30 @@ const FAMILY_CASES=[
  {type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « dent ».",choices:["dent","dentiste","dentaire","dentition","édenté","bouche","danse","manger"],answers:["dent","dentiste","dentaire","dentition","édenté"],hint1:"Tous les bons mots gardent un lien direct avec les dents.",hint2:"Sélectionne plusieurs mots : il y en a cinq."},
  {type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « chant ».",choices:["chant","chanter","chanteur","chanson","chantonner","chantier","musique","voix"],answers:["chant","chanter","chanteur","chanson","chantonner"],hint1:"Cherche la base « chant » ET un lien de sens.",hint2:"« Chantier » ressemble beaucoup, mais il ne fait pas partie de cette famille."},
  {type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « terre ».",choices:["terre","terrain","terrestre","atterrir","terrien","terrible","terreur","sol"],answers:["terre","terrain","terrestre","atterrir","terrien"],hint1:"Les bons mots gardent l’idée de terre.",hint2:"« Terrible » ressemble visuellement, mais n’a pas le même lien de sens."}
+,{type:"intrus",label:"Trouve l’intrus",prompt:"Dans le village iroquoien, quatre mots sont de la même famille. Trouve l’intrus.",choices:["chasse","chasser","chasseur","chassé","châssis"],answers:["châssis"],hint1:"Cherche les mots qui gardent l’idée de poursuivre du gibier.",hint2:"« Châssis » ressemble au début de « chasse », mais son sens est différent."}
+,{type:"intrus",label:"Trouve l’intrus",prompt:"Quatre mots sont de la même famille. Trouve l’intrus.",choices:["pêche","pêcher","pêcheur","pêcherie","péché"],answers:["péché"],hint1:"Les bons mots ont un lien avec l’action de pêcher.",hint2:"« Péché » ressemble beaucoup à « pêcher », mais ce n’est pas la même famille."}
+,{type:"ajout",label:"Ajoute un mot",prompt:"Quel mot peut rejoindre cette famille : habiter · habitant · habitation · inhabité ?",choices:["habitable","habit","cabane","village","maison"],answers:["habitable"],hint1:"Le bon mot garde l’idée d’habiter un lieu.",hint2:"« Habit » ressemble beaucoup, mais il ne signifie pas vivre dans un lieu."}
+,{type:"ajout",label:"Ajoute un mot",prompt:"Quel mot peut rejoindre cette famille : cultiver · culture · cultivateur · cultivé ?",choices:["cultivable","cueillir","maïs","champ","couture"],answers:["cultivable"],hint1:"Le bon mot garde l’idée de cultiver.",hint2:"Un mot du même thème agricole n’est pas forcément de la même famille."}
+,{type:"phrase",label:"Complète la phrase",prompt:"Choisis le mot de la famille qui complète correctement la phrase.",sentence:"Les Iroquoiens ______ le maïs près du village.",choices:["culture","cultivent","cultivateur","cultivable","couture"],answers:["cultivent"],hint1:"La phrase demande un verbe.",hint2:"Cherche une forme du verbe « cultiver »."}
+,{type:"phrase",label:"Complète la phrase",prompt:"Choisis le mot de la famille qui complète correctement la phrase.",sentence:"Le ______ revient au village avec le gibier.",choices:["chasse","chasser","chasseur","châssis","chassé"],answers:["chasseur"],hint1:"La phrase demande une personne.",hint2:"Qui pratique la chasse ?"}
+,{type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « pêche ».",choices:["pêche","pêcher","pêcheur","pêcherie","repêcher","péché","poisson","rivière"],answers:["pêche","pêcher","pêcheur","pêcherie","repêcher"],hint1:"Cherche les mots construits autour de l’action de pêcher.",hint2:"« Poisson » est lié au thème, mais pas à la famille du mot « pêche »."}
+
+,{type:"intrus",label:"Trouve l’intrus",prompt:"Mission d’espionnage : quatre mots sont de la même famille. Trouve l’intrus.",choices:["espion","espionner","espionnage","espionné","espoir"],answers:["espoir"],hint1:"Les bons mots ont un lien direct avec l’espion.",hint2:"« Espoir » commence presque pareil, mais appartient à une autre famille."}
+,{type:"intrus",label:"Trouve l’intrus",prompt:"Quatre mots sont de la même famille. Trouve l’intrus.",choices:["code","coder","codage","décoder","corde"],answers:["corde"],hint1:"Les bons mots gardent l’idée de code.",hint2:"« Corde » ressemble visuellement, mais son sens est différent."}
+,{type:"ajout",label:"Ajoute un mot",prompt:"Quel mot peut rejoindre cette famille : observer · observation · observateur · observable ?",choices:["inobservable","objet","regarder","objectif","obstacle"],answers:["inobservable"],hint1:"Le bon mot est construit autour de « observer ».",hint2:"Un synonyme comme « regarder » n’est pas forcément de la même famille."}
+,{type:"ajout",label:"Ajoute un mot",prompt:"Quel mot peut rejoindre cette famille : secret · secrète · secrètement ?",choices:["secrétaire","secretement","secret","discret","cacher"],answers:["secret"],hint1:"Cherche le mot qui garde la même base et le même sens.",hint2:"« Secrétaire » ressemble à « secret », mais n’est pas utilisé ici avec le même sens."}
+,{type:"phrase",label:"Complète la phrase",prompt:"Choisis le mot de la famille qui complète correctement la phrase.",sentence:"L’espion doit ______ le message avant de le transmettre.",choices:["code","coder","codage","codeur","corde"],answers:["coder"],hint1:"Après « doit », il faut un verbe à l’infinitif.",hint2:"Quel verbe signifie transformer un message en code ?"}
+,{type:"phrase",label:"Complète la phrase",prompt:"Choisis le mot de la famille qui complète correctement la phrase.",sentence:"L’______ regarde discrètement ce qui se passe.",choices:["observation","observer","observateur","observable","objet"],answers:["observateur"],hint1:"La phrase demande une personne.",hint2:"Cherche le nom de celui qui observe."}
+,{type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « code ».",choices:["code","coder","codage","décoder","codeur","corde","message","secret"],answers:["code","coder","codage","décoder","codeur"],hint1:"Cherche les mots construits autour de « code ».",hint2:"« Message » est lié au contexte, mais pas à la même famille."}
+
+,{type:"intrus",label:"Trouve l’intrus",prompt:"Dans le thème de l’espace, quatre mots sont de la même famille. Trouve l’intrus.",choices:["planète","planétaire","planétarium","interplanétaire","plante"],answers:["plante"],hint1:"Les bons mots gardent un lien avec les planètes.",hint2:"« Plante » ressemble à « planète », mais son sens est différent."}
+,{type:"intrus",label:"Trouve l’intrus",prompt:"Quatre mots sont de la même famille. Trouve l’intrus.",choices:["orbite","orbiter","orbital","orbitale","ordre"],answers:["ordre"],hint1:"Les bons mots ont un lien avec une orbite.",hint2:"« Ordre » n’a pas de lien de sens avec l’orbite."}
+,{type:"ajout",label:"Ajoute un mot",prompt:"Quel mot peut rejoindre cette famille : planète · planétaire · planétarium ?",choices:["interplanétaire","plante","étoile","galaxie","satellite"],answers:["interplanétaire"],hint1:"Le bon mot garde la base « planét- » et un lien avec les planètes.",hint2:"Un mot du thème de l’espace n’est pas forcément de la même famille."}
+,{type:"base",label:"Trouve le mot simple",prompt:"Quel est le mot le plus simple de la même famille que « interplanétaire » ?",choices:["planète","planétaire","plante","espace","astre"],answers:["planète"],hint1:"Cherche le mot de base à partir duquel « interplanétaire » est construit.",hint2:"Le mot de base est un astre qui tourne autour d’une étoile."}
+,{type:"phrase",label:"Complète la phrase",prompt:"Choisis le mot de la famille qui complète correctement la phrase.",sentence:"La Terre est une ______ du système solaire.",choices:["planète","planétaire","planétarium","plante","orbite"],answers:["planète"],hint1:"La phrase demande un nom.",hint2:"La Terre appartient à la famille des planètes."}
+,{type:"phrase",label:"Complète la phrase",prompt:"Choisis le mot de la famille qui complète correctement la phrase.",sentence:"Le satellite continue d’______ autour de la planète.",choices:["orbite","orbiter","orbital","orbitale","ordre"],answers:["orbiter"],hint1:"Après « d’ », la phrase demande ici un verbe à l’infinitif.",hint2:"Cherche le verbe de la famille de « orbite »."}
+,{type:"construire",label:"Construis la famille",prompt:"Sélectionne tous les mots de la même famille que « planète ».",choices:["planète","planétaire","planétarium","interplanétaire","plante","étoile","galaxie","satellite"],answers:["planète","planétaire","planétarium","interplanétaire"],hint1:"Cherche les mots construits autour de la base « planét- ».",hint2:"Les autres mots appartiennent au thème de l’espace, mais pas à la même famille."}
+
 ];
 let familyStats={asked:0,correct:0,points:0};
 let familyCurrent=null,familySelected=new Set(),familyHelpStep=0,familyFinished=false;
@@ -887,7 +911,7 @@ function checkFamily(){
   const selected=[...familySelected].sort(),answers=familyCurrent.answers.slice().sort();
   if(!selected.length){document.getElementById("familyFeedback").innerHTML='<div class="familyFeedback bad">Choisis d’abord une réponse.</div>';return}
   const ok=selected.length===answers.length&&selected.every((x,i)=>x===answers[i]);
-  familyStats.asked++;if(ok){familyStats.correct++;familyStats.points+=2}
+  familyStats.asked++;if(ok){familyStats.correct++;familyStats.points+=1}
   document.querySelectorAll(".familyChoice").forEach(b=>{
     const word=b.textContent;
     if(familyCurrent.answers.includes(word))b.classList.add("correct");
