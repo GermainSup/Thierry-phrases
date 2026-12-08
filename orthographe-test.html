@@ -34,7 +34,7 @@
 .lesson{margin:12px auto 0;max-width:680px;text-align:left;background:white;border:1px solid #d9e6f4;padding:12px 16px;border-radius:10px;line-height:1.5}
 .lesson b{color:#14558f}.lesson p{margin:5px 0}.choices{display:flex;gap:7px;flex-wrap:wrap}.choices button{flex:1 1 150px}.correctioncard{background:#f7fbff;border:1px solid #dce7f5;border-radius:9px;padding:9px;margin:7px 0}
 .home{display:inline-block;text-decoration:none;color:#203046;background:#fff;border:1px solid #c6d2e0;padding:8px 12px;border-radius:999px;font-size:.78rem;font-weight:800}.home:hover{background:#edf4fc}.topActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.versionGitHub{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:1000;background:rgba(17,24,39,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}@media(max-width:420px){.versionGitHub{font-size:10px;bottom:4px;padding:5px 8px}}</style>
-<script>(function(){var PAGE="orthographe-test.html",BUILD="20261207-01";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();</script></head><body><main class="app"><header class="top"><div><h1>🐉 Mission Orthographe</h1><div class="muted">Mes mots de 3e année · Observation, mémoire et progression</div></div><div class="topActions"><a class="home" href="index.html">🏠 Portail des exercices</a><button id="home" type="button">Toutes les listes</button></div></header><div id="app"></div><footer class="footer">Orthographe V1.14 · Sauvegarde locale dans ce navigateur · Aucun envoi de données</footer></main><div class="versionGitHub">GitHub · Orthographe TEST V1.15</div><script>
+<script>(function(){var PAGE="orthographe-test.html",BUILD="20261207-02";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();</script></head><body><main class="app"><header class="top"><div><h1>🐉 Mission Orthographe</h1><div class="muted">Mes mots de 3e année · Observation, mémoire et progression</div></div><div class="topActions"><a class="home" href="index.html">🏠 Portail des exercices</a><button id="home" type="button">Toutes les listes</button></div></header><div id="app"></div><footer class="footer">Orthographe V1.14 · Sauvegarde locale dans ce navigateur · Aucun envoi de données</footer></main><div class="versionGitHub">GitHub · Orthographe TEST V1.16</div><script>
 'use strict';
 const DATA=[
 {id:1,title:'Mots sans grandes difficultés',rule:'Ces mots fréquents ne suivent pas tous une seule règle. Observe les sons, les lettres finales, les voyelles et les petites particularités. On les apprend par familles et par répétitions.',examples:'amour · minute · sucre',words:'abri|amour|avion|barbe|bonjour|date|groupe|ligne|maladie|mine|minute|or|pie|poudre|retenir|rire|son|sorte|sucre|tour|vivre|vue'.split('|')},
@@ -50,19 +50,19 @@ const DATA=[
 {id:11,title:'Les mots contenant le son [f]',rule:'Le son f s’écrit généralement f (fille, fou) mais parfois ph (photo, téléphone, alphabet). Observe aussi les doubles consonnes et les accents de certains mots.',examples:'fil · photo · alphabet · téléphone',words:'alphabet|février|fil|film|fleuve|fol|folle|fou|frapper|photo|préféré|téléphone'.split('|')},
 {id:12,title:'Règle la bonne clé',rule:'Le son k s’écrit souvent c devant a, o ou u (camion, costume), qu devant e ou i (quelle, question) et parfois d’autres graphies. Observe les groupes de lettres qui produisent le son k, sans oublier les accents et les consonnes doubles.',examples:'camion · costume · quelle · question',words:'cacher|camion|coin|costume|couleur|courir|crise|découvrir|manquer|parc|plastique|presque|quelle|quelles|quels|question|spectacle'.split('|')},
 {id:13,title:"Les mots contenant le son [ère]",rule:"Cette liste regroupe des mots où l’orthographe autour du son « ère » demande de l’attention. Ce son ou des sons très proches peuvent s’écrire de plusieurs façons selon le mot : air, er, èr, ier ou avec d’autres combinaisons. Il faut donc regarder le mot en entier et mémoriser les lettres qui entourent le son.",examples:"affaire · mer · rivière · verre",words:"affaire|fer|fermer|herbe|lumière|mer|perdre|permettre|pierre|recherche|rivière|rouler|service|servir|moitié|terminer|traverser|verre|verser|santé".split("|")},
-{id:14,title:"Les mots contenant le son [ai]",rule:"Le son présenté dans cette liste peut s’écrire de plusieurs façons, notamment ai, è, ê ou e selon les mots. Observe aussi les lettres voisines, car elles changent parfois la prononciation et l’orthographe. Certains mots doivent surtout être mémorisés visuellement.",examples:"épais · fraise · rêve · saison",words:"aider|baigner|bête|chaise|crème|enquête|épais|épaisse|fraise|jouet|lèvre|lièvre|mètre|paraître (paraitre)|remettre|rêver|saison|souhaiter|sujet|vêtement|vinaigre".split("|")},
+{id:14,title:"Les mots contenant le son [ai]",rule:"Le son présenté dans cette liste peut s’écrire de plusieurs façons, notamment ai, è, ê ou e selon les mots. Observe aussi les lettres voisines, car elles changent parfois la prononciation et l’orthographe. Certains mots doivent surtout être mémorisés visuellement.",examples:"épais · fraise · rêve · saison",words:"aider|baigner|bête|chaise|crème|enquête|épais|épaisse|fraise|jouet|lèvre|lièvre|mètre|paraître|remettre|rêver|saison|souhaiter|sujet|vêtement|vinaigre".split("|")},
 {id:15,title:"Les mots contenant le son [é]",rule:"Le son [é] s’écrit souvent é, er ou ez, surtout à la fin des mots et des verbes. Il peut aussi apparaître dans d’autres positions. Pour bien écrire ces mots, repère le son, puis observe la terminaison et les lettres qui le précèdent.",examples:"année · espérer · porter · soirée",words:"année|apporter|attraper|chez|crier|diriger|écrire|espérer|étoile|jeter|mai|mener|montrer|porter|rappeler|remonter|retourner|soirée|tirer|tuer".split("|")},
 {id:16,title:"Les mots contenant le son [é]",rule:"Cette deuxième liste poursuit le travail sur le son [é]. Il peut être écrit é, er, ez ou parfois apparaître dans une terminaison moins évidente. Compare les mots, repère les finales et observe les accents : ils sont souvent de bons indices.",examples:"clé · métier · préparer · travailler",words:"assez|avaler|clé|clef|habiter|métier|millier|moitié|oublier|payer|préparer|réaction|remarquer|retrouver|rouler|soigner|soulier|souper|télévision|travailler".split("|")},
 {id:17,title:"L’accord du féminin des noms",rule:"Pour former le féminin d’un nom, on ajoute souvent un e, mais plusieurs noms changent davantage : -eur peut devenir -euse ou -eure, certaines consonnes doublent, et quelques mots ont une forme complètement différente. Il faut comparer le masculin et le féminin et mémoriser les exceptions.",examples:"chasseur → chasseuse · lion → lionne · ours → ourse",words:"adulte|amoureuse|amoureux|chasseur|chasseuse|docteur|docteure|femme|lion|lionne|mari|ours|ourse|professeur|professeure|troisième".split("|")},
 {id:18,title:"L’accord du féminin des adjectifs",rule:"Pour mettre un adjectif au féminin, on ajoute souvent un e. Certains adjectifs sont déjà identiques au masculin et au féminin, tandis que d’autres changent davantage : une consonne peut doubler ou la terminaison peut se transformer. Observe les deux formes.",examples:"clair → claire · moyen → moyenne · sec → sèche",words:"clair|claire|demi|demie|facile|ferme|fixe|gauche|horrible|jeune|mauvais|mauvaise|moyen|moyenne|sec|sèche".split("|")},
-{id:19,title:"L’accord du féminin des adjectifs",rule:"Cette liste présente d’autres transformations du masculin au féminin. Souvent on ajoute e, mais certaines finales changent : frais → fraîche, neuf → neuve, prochain → prochaine. Plusieurs adjectifs restent toutefois identiques au masculin et au féminin.",examples:"fier → fière · neuf → neuve · prochain → prochaine",words:"fier|fière|fraîche (fraiche)|frais|juste|libre|meilleur|meilleure|neuf|neuve|pâle|possible|prochain|prochaine|riche|timide|tranquille|triste".split("|")},
+{id:19,title:"L’accord du féminin des adjectifs",rule:"Cette liste présente d’autres transformations du masculin au féminin. Souvent on ajoute e, mais certaines finales changent : frais → fraîche, neuf → neuve, prochain → prochaine. Plusieurs adjectifs restent toutefois identiques au masculin et au féminin.",examples:"fier → fière · neuf → neuve · prochain → prochaine",words:"fier|fière|fraîche|frais|juste|libre|meilleur|meilleure|neuf|neuve|pâle|possible|prochain|prochaine|riche|timide|tranquille|triste".split("|")},
 {id:20,title:"L’accord du pluriel qui ne change pas",rule:"Certains mots se terminent déjà par s ou x au singulier et ne changent donc pas au pluriel. D’autres mots de cette liste ont une forme que l’on doit simplement retenir. Pour vérifier, regarde surtout la fin du mot avant d’ajouter quoi que ce soit.",examples:"un choix → des choix · un repas → des repas · un prix → des prix",words:"autobus|bas|choix|corps|cours|dos|gens|jus|mars|mauvais|mois|poids|prix|repas|vacances".split("|")},
 {id:21,title:"L’accord du pluriel des noms et des adjectifs",rule:"Au pluriel, plusieurs mots prennent simplement s, mais certains mots en -eau prennent x et plusieurs mots en -al deviennent -aux. Il existe aussi des exceptions : genou → genoux, lieu → lieux, mais trou → trous. Il faut observer chaque famille de terminaisons.",examples:"bateau → bateaux · brutal → brutaux · journal → journaux",words:"agneau|agneaux|bateau|bateaux|bonhomme|bonshommes|brutal|brutaux|brutale|brutales|bureau|bureaux|cadeau|cadeaux|château|châteaux|genou|genoux|hôpital|hôpitaux|joue|joues|journal|journaux|lieu|lieux|métal|métaux|milieu|milieux|morceau|morceaux|museau|museaux|ruisseau|ruisseaux|trou|trous".split("|")},
 {id:22,title:"Les mots contenant le son [ch]",rule:"Le son [ch] s’écrit le plus souvent avec les lettres ch. On le trouve au début, au milieu ou à la fin d’un mot. Repère le groupe ch et fais attention aux autres difficultés du mot, comme les doubles consonnes ou les terminaisons.",examples:"chacun · chasse · machine · toucher",words:"acheter|approcher|bouchon|branche|chacun|chacune|chant|chasse|chasser|chiffre|coucher|machine|marché|marcher|toucher".split("|")},
 {id:23,title:"Les mots contenant les sons [oi], [ui] et autres",rule:"Cette liste fait travailler plusieurs groupes de voyelles qui produisent des sons particuliers : oi dans bois ou voisin, ui dans suite, et d’autres associations comme oy dans rayon. Il faut apprendre à reconnaître ces groupes de lettres et à les écrire dans le bon ordre.",examples:"bois · pourquoi · suite · voisin",words:"avril|bois|bonheur|ensuite|froid|juillet|juin|malheur|minuit|partie|poil|pourquoi|rayon|suite|voisin|voisine|voiture|zoo".split("|")},
 {id:24,title:"Les mots contenant les sons [oir], [ur] ou [ir]",rule:"Ces mots se terminent ou contiennent des groupes de lettres qui produisent les sons [oir], [ur] ou [ir]. Observe surtout les finales -oir, -ur et -ir, ainsi que les verbes qui les utilisent. La terminaison entendue aide à choisir les bonnes lettres.",examples:"boire · mur · sentir · trottoir",words:"allure|boire|bonsoir|croire|dur|dure|mourir|mur|murmure|pleuvoir|recevoir|revenir|sentir|souvenir|trottoir|valoir".split("|")},
 {id:25,title:"Règle un squelette à toute vitesse",rule:"Plusieurs mots de cette liste contiennent une consonne doublée, par exemple ll, tt ou rr. À l’oral, on n’entend pas toujours clairement qu’il faut écrire deux consonnes. Il faut donc observer la forme du mot et mémoriser les doubles lettres.",examples:"balle · battre · meilleur · nourrir",words:"balle|ballon|battre|botte|bouteille|meilleur|meilleure|mille|millier|million|nourrir|nourriture|réveiller|salle|taille".split("|")},
-{id:26,title:"Les mots contenant des accents et/ou une apostrophe",rule:"Les accents, l’apostrophe et parfois le trait d’union font partie de l’orthographe du mot. Ils ne sont pas décoratifs : ils peuvent modifier la prononciation ou relier plusieurs éléments. Il faut les placer exactement au bon endroit et ne pas les oublier.",examples:"aujourd’hui · grand-mère · lorsqu’ · peut-être",words:"après-midi|aujourd’hui|avant-midi|bâton|boîte (boite)|grand-maman|grand-mère|grand-papa|grand-père|lorsqu’|peut-être|quelques-unes|quelques-uns|quelqu’un|quelqu’une".split("|")},
+{id:26,title:"Les mots contenant des accents et/ou une apostrophe",rule:"Les accents, l’apostrophe et parfois le trait d’union font partie de l’orthographe du mot. Ils ne sont pas décoratifs : ils peuvent modifier la prononciation ou relier plusieurs éléments. Il faut les placer exactement au bon endroit et ne pas les oublier.",examples:"aujourd’hui · grand-mère · lorsqu’ · peut-être",words:"après-midi|aujourd’hui|avant-midi|bâton|boîte|grand-maman|grand-mère|grand-papa|grand-père|lorsqu’|peut-être|quelques-unes|quelques-uns|quelqu’un|quelqu’une".split("|")},
 {id:27,title:"Mots invariables",rule:"Les mots invariables gardent toujours la même forme : ils ne changent ni au féminin ni au masculin, ni au singulier ni au pluriel. On doit donc apprendre leur orthographe telle quelle et la conserver dans toutes les phrases.",examples:"bientôt · d’abord · dehors · plusieurs",words:"bientôt|car|combien|contre|d’abord|dedans|dehors|demain|dès que|mal|plusieurs|sans que".split("|")}
 ];
 const DETAILS={
@@ -178,6 +178,22 @@ const MORE_TEACHING={
 'question':[['qu','tion'],'Qu devant e fait le son k; tion forme la fin du mot.','Observe qu et tion.'],
 'spectacle':[['c','cl'],'Le son k se rencontre deux fois, notamment avec c.','Épelle la fin : c-l-e.']
 };
+
+const ACCEPTED_VARIANTS={
+  "paraître":["paraître","paraitre"],
+  "fraîche":["fraîche","fraiche"],
+  "boîte":["boîte","boite"]
+};
+function normalizeAnswer(s){
+  return String(s||"").trim().toLocaleLowerCase("fr-CA")
+    .replace(/[’‘]/g,"'").replace(/\s+/g," ");
+}
+function answerIsCorrect(word,typed){
+  const accepted=ACCEPTED_VARIANTS[word]||[word];
+  const v=normalizeAnswer(typed);
+  return accepted.some(x=>normalizeAnswer(x)===v);
+}
+
 function teaching(l,w){
  if(MORE_TEACHING[w])return {bits:MORE_TEACHING[w][0],rule:MORE_TEACHING[w][1],memory:MORE_TEACHING[w][2]};
  if(SPECIAL[w])return {bits:SPECIAL[w][0],rule:SPECIAL[w][1],memory:SPECIAL[w][2]};
@@ -189,6 +205,77 @@ function teaching(l,w){
  if(l.id===6){if(w.includes('ss'))add('ss','Entre deux voyelles, ss garde le son s.');else if(/s[aeiouéè]/.test(w.slice(1)))add(w.match(/s[aeiouéè]/)[0],'Un seul s entre deux voyelles se prononce souvent z.');else if(w.includes('sc'))add('sc','Dans certains mots, sc produit le son s.');else if(w.includes('c'))add('c','Le c peut faire le son s devant e ou i, selon sa place.');else if(w.includes('s'))add('s','Observe le s : son emplacement influence sa prononciation.');memo.push('Compare poisson (ss) et poison (s).')}
  if(l.id===7){if(w.includes('eau'))add('eau','Le son o peut s’écrire avec trois lettres : eau.');else if(w.includes('au'))add('au','Le son o peut s’écrire au.');else if(w.includes('o'))add('o','Dans ce mot, on voit la lettre o : compare avec au et eau.');else if(w.includes('ai'))add('ai','Dans faire, ai représente le son è : ce mot est une exception au thème dominant de la liste.');memo.push('Rappelle-toi : radio, hauteur, nouveau ont des écritures différentes du son o.')}
  if(l.id===8){if(w.includes('em'))add('em','Devant certaines consonnes, le son an s’écrit em.');else if(w.includes('am'))add('am','Devant certaines consonnes, le son an s’écrit am.');else if(w.includes('en'))add('en','Le son an peut s’écrire en.');else if(w.includes('an'))add('an','Le son an peut s’écrire an.');if(w.includes('mm'))add('mm','Observe les deux m.');memo.push('Compare an dans danser et en dans entrer.')}
+
+ if(l.id===13){
+   const b=['ière','erre','aire','ère','ier','er','mer','serv','vers'].find(x=>w.includes(x))||w.slice(Math.max(0,w.length-3));
+   add(b,'Repère la partie qui porte le son travaillé dans cette liste et mémorise précisément ses lettres.');
+   memo.push('Le même son peut s’écrire de plusieurs façons : compare les mots de la liste plutôt que de te fier seulement à l’oreille.');
+ }
+ if(l.id===14){
+   const b=['ai','ê','è','ei','et'].find(x=>w.includes(x))||w.slice(0,Math.min(3,w.length));
+   add(b,'Cette partie du mot représente le son travaillé dans la liste. Observe si elle s’écrit ai, è, ê ou autrement.');
+   memo.push('Le son entendu ne suffit pas : regarde l’orthographe exacte du groupe de lettres.');
+ }
+ if(l.id===15||l.id===16){
+   const b=['ée','é','er','ez','ier'].find(x=>w.includes(x))||w.slice(Math.max(0,w.length-2));
+   add(b,'Le son [é] peut s’écrire de plusieurs façons. Observe ici la graphie exacte et la terminaison du mot.');
+   memo.push('Compare les finales : é, ée, er, ez ou d’autres formes proches.');
+ }
+ if(l.id===17){
+   const b=['euse','eure','esse','onne','ienne','e'].find(x=>w.endsWith(x))||w.slice(Math.max(0,w.length-3));
+   add(b,'Observe la terminaison qui marque ou accompagne le féminin du nom.');
+   memo.push('Le féminin n’est pas toujours formé en ajoutant seulement e : compare les deux formes du nom.');
+ }
+ if(l.id===18||l.id===19){
+   const b=['enne','elle','euse','ère','che','ve','se','e'].find(x=>w.endsWith(x))||w.slice(Math.max(0,w.length-3));
+   add(b,'Observe la terminaison de l’adjectif : elle aide à reconnaître sa forme féminine.');
+   memo.push('Certains adjectifs ajoutent e; d’autres changent davantage ou restent identiques.');
+ }
+ if(l.id===20){
+   const b=(/[sx]$/.test(w)?w.slice(-1):w.slice(Math.max(0,w.length-2)));
+   add(b,'Observe la fin du mot : plusieurs mots de cette liste gardent la même forme au pluriel.');
+   memo.push('Avant d’ajouter une lettre au pluriel, vérifie si le mot se termine déjà par s ou x.');
+ }
+ if(l.id===21){
+   let b=['eaux','aux','oux','eux'].find(x=>w.endsWith(x));
+   if(!b)b=/s$/.test(w)?'s':w.slice(Math.max(0,w.length-3));
+   add(b,'Cette terminaison est importante pour le pluriel. Observe si le mot prend s, x, -eaux, -aux ou une autre forme.');
+   memo.push('Compare le singulier et le pluriel : les transformations ne sont pas toutes identiques.');
+ }
+ if(l.id===22){
+   const b=w.includes('ch')?'ch':w.slice(0,2);
+   add(b,'Le groupe ch représente le son travaillé dans cette liste.');
+   memo.push('Repère ch, puis observe les autres difficultés du mot : consonnes doubles, accents ou terminaison.');
+ }
+ if(l.id===23){
+   const b=['oi','ui','oy','eu','ou'].find(x=>w.includes(x))||w.slice(0,Math.min(3,w.length));
+   add(b,'Ce groupe de voyelles forme un son particulier. Garde les lettres dans le bon ordre.');
+   memo.push('Les groupes oi, ui, oy et autres doivent être mémorisés comme des blocs.');
+ }
+ if(l.id===24){
+   const b=['oir','oire','ur','ure','ir','ire'].find(x=>w.includes(x))||w.slice(Math.max(0,w.length-3));
+   add(b,'Observe ce groupe de lettres et surtout la terminaison du mot.');
+   memo.push('Les sons proches peuvent s’écrire -oir, -ur, -ir ou avec une finale voisine.');
+ }
+ if(l.id===25){
+   const b=['ll','tt','rr','mm','nn','pp','ss'].find(x=>w.includes(x))||w.slice(Math.max(0,w.length-2));
+   add(b,'Cette partie contient une consonne double ou une difficulté qu’on n’entend pas toujours clairement.');
+   memo.push('Regarde la forme écrite : à l’oral, une consonne double peut passer inaperçue.');
+ }
+ if(l.id===26){
+   let b='';
+   if(/[àâäéèêëîïôöùûüÿç]/i.test(w)) b=(w.match(/[àâäéèêëîïôöùûüÿç]/i)||[''])[0];
+   else if(w.includes("'")) b="'";
+   else if(w.includes('’')) b='’';
+   else if(w.includes('-')) b='-';
+   if(!b)b=w.slice(0,Math.min(4,w.length));
+   add(b,'L’accent, l’apostrophe ou le trait d’union fait partie de l’orthographe du mot et doit être conservé.');
+   memo.push('Vérifie ces petits signes comme tu vérifies les lettres : ils comptent dans l’orthographe.');
+ }
+ if(l.id===27){
+   add(w,'Ce mot est invariable : sa forme ne change jamais.');
+   memo.push('Mémorise le mot exactement tel qu’il s’écrit, même lorsque le genre ou le nombre de la phrase change.');
+ }
  if(l.id===1){if(w.includes('ou'))add('ou','Les lettres ou forment le son ou, comme dans roue.');else if(w.includes('gn'))add('gn','Les lettres gn représentent le son de montagne.');else if(w.includes('oi'))add('oi','Les lettres oi forment le son de roi.');else if(w.includes('on'))add('on','Les lettres on forment un son nasal, comme dans bon.');else if(w.includes('in'))add('in','Les lettres in forment un son nasal, comme dans lapin.');else if(w.includes('eau'))add('eau','Les lettres eau font le son o.');else add(w[0],'Commence par repérer la première lettre et les syllabes du mot.');memo.push('Observe l’orthographe exacte : les mots fréquents ne suivent pas tous une seule règle.')}
  if(w.includes('tt')&&!bits.includes('tt'))add('tt','Attention aux deux t : une consonne double doit être mémorisée.');
  if(w.includes('ll')&&!bits.includes('ll'))add('ll','Observe les deux l au milieu du mot.');
@@ -257,7 +344,7 @@ function finishDictationWord(){
   const w=dictationWord(),input=document.getElementById('dictinput');
   const typed=(input?.value||'').trim();
   if(!typed){alert('Écris le mot avant de le corriger.');return}
-  const ok=typed.toLocaleLowerCase('fr-CA')===w;
+  const ok=answerIsCorrect(w,typed);
   dictation.answers.push({word:w,typed,ok,revealed:!!dictation.revealed});
   recordWord(list(),w,ok);
   dictation.stage='feedback';
@@ -297,7 +384,7 @@ function testTimer(){stopTimer();if(test&&test.stage==='show'){const sec=Number(
 function testAdvance(){
   const l=list();const v=document.getElementById('testinput')?.value.trim()||'';
   if(!v){alert('Écris un mot avant de continuer.');return}
-  test.answers.push({word:test.words[test.index],typed:v,ok:v.toLocaleLowerCase('fr-CA')===test.words[test.index],revealed:!!test.revealed});
+  test.answers.push({word:test.words[test.index],typed:v,ok:answerIsCorrect(test.words[test.index],v),revealed:!!test.revealed});
   test.index++;
   if(test.index>=test.words.length){
     const entry={date:new Date().toISOString(),answers:test.answers,score:test.answers.filter(x=>x.ok).length,total:test.answers.length,mode:test.mode||'visual'};
@@ -346,7 +433,7 @@ function historyDetail(i){const l=list(),t=(state.tests[l.id]||[])[i];if(!t){pag
 function settings(){return `<section class="card"><div class="row between"><div><h3>⚙️ Options de mémorisation</h3><p class="muted">Durée d'observation : automatique pour un contrôle, ou manuelle pendant l'entraînement.</p></div><label>Masquage <select id="delay"><option value="0" ${state.delay==='0'?'selected':''}>Manuel (contrôle : 8 s)</option><option value="5" ${state.delay==='5'?'selected':''}>5 secondes</option><option value="10" ${state.delay==='10'?'selected':''}>10 secondes</option><option value="15" ${state.delay==='15'?'selected':''}>15 secondes</option></select></label></div><p class="tiny">Le bouton vocal dépend du navigateur et des voix françaises disponibles sur l'appareil. La grille n'apparaît jamais durant l'écriture.</p></section>`}
 function render(){if(page==='home')renderHome();if(page==='list')renderList();if(page==='word')renderWord();if(page==='test')renderTest();if(page==='dictation')renderDictation();if(page==='history')renderHistory();if(page==='review')renderReview();if(page==='list')root.insertAdjacentHTML('beforeend',settings());}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-list],[data-word],[data-history],[data-revise],[data-control-mode]');if(!b)return;if(b.dataset.controlMode){state.controlMode=b.dataset.controlMode;save();render();return}if(b.dataset.list){chooseList(Number(b.dataset.list));return}if(b.dataset.word){selectWord(b.dataset.word);return}if(b.dataset.history!==undefined){page='detail';historyDetail(Number(b.dataset.history));return}if(b.dataset.revise!==undefined){if(!reviewContext){const l=list(),ts=state.tests[l.id]||[];reviewContext={listId:l.id,index:ts.length-1}}selectWord(b.dataset.revise);return}const a=b.dataset.act;if(a==='home')navHome();else if(a==='list')navList();else if(a==='memory')enterMemory();else if(a==='write'){stopTimer();phase='write';visible=false;feedback=null;render()}else if(a==='toggle'){visible=!visible;stopTimer();render()}else if(a==='speak'){const w=page==='test'&&test?test.words[test.index]:page==='dictation'?dictationWord():active;if(w)say(w,page==='dictation'?.75:.83)}else if(a==='dictstart')startDictation();else if(a==='dictrepeat')dictationSpeak();else if(a==='dictshow'){if(dictation){dictation.revealed=true;render()}}else if(a==='testspeak'){if(test&&test.mode==='dictation')say(test.words[test.index],.65)}else if(a==='testshow'){if(test&&test.mode==='dictation'){test.revealed=true;render()}}else if(a==='dictnext')nextDictationWord();else if(a==='dictstop'){dictation=null;navList()}else if(a==='retry')enterMemory();else if(a==='reset')resetList();else if(a==='test5')startTest(5);else if(a==='test8')startTest(8);else if(a==='testall')startTest(list().words.length);else if(a==='hide'){stopTimer();test.stage='type';render()}else if(a==='abort'){if(confirm('Abandonner ce contrôle non terminé ? Aucun résultat ne sera ajouté.'))navList()}else if(a==='history'){test=null;page='history';render()}else if(a==='review'){stopTimer();active=null;if(!reviewContext||reviewContext.listId!==state.current){const ts=state.tests[list().id]||[];reviewContext={listId:list().id,index:ts.length-1}}page='review';render()}});
-document.addEventListener('submit',e=>{if(e.target.id==='wordform'){e.preventDefault();answer=document.getElementById('typed').value.trim();if(!answer)return;const ok=answer.toLocaleLowerCase('fr-CA')===active;recordWord(list(),active,ok);feedback={correct:ok};render()}if(e.target.id==='testform'){e.preventDefault();testAdvance()}if(e.target.id==='dictform'){e.preventDefault();finishDictationWord()}});
+document.addEventListener('submit',e=>{if(e.target.id==='wordform'){e.preventDefault();answer=document.getElementById('typed').value.trim();if(!answer)return;const ok=answerIsCorrect(active,answer);recordWord(list(),active,ok);feedback={correct:ok};render()}if(e.target.id==='testform'){e.preventDefault();testAdvance()}if(e.target.id==='dictform'){e.preventDefault();finishDictationWord()}});
 document.addEventListener('change',e=>{if(e.target.id==='delay'){state.delay=e.target.value;save()}});
 document.getElementById('home').addEventListener('click',navHome);render();
 </script></body></html>
