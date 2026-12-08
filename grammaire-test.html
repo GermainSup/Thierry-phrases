@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#4f46e5">
-<title>Grammaire — Exercices interactifs</title>
+<title>Grammaire TEST V2.0</title>
 <style>
 :root{--bg:#f5f7ff;--card:#fff;--text:#18233f;--muted:#667085;--border:#d9deea;--accent:#4f46e5;--accent2:#6d5ce7;--good:#157347;--goodbg:#eaf8ef;--bad:#b42318;--badbg:#fff0ee;--miss:#9a6700;--missbg:#fff8df}
 *{box-sizing:border-box}
@@ -49,22 +49,39 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 .familyFeedback.bad{background:var(--badbg);color:var(--bad)}
 .familySummary{text-align:center;margin-top:9px;font-size:13px;font-weight:850;color:#475467}
 
+.subjectMenu{margin-top:8px;padding:14px}.subjectMenu h2{margin:0 0 10px;font-size:20px}.subjectGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.subjectBtn{border:2px solid #cfd8ff;background:#f8faff;color:#243b84;border-radius:14px;padding:14px 12px;font:inherit;font-weight:900;text-align:left;cursor:pointer}.subjectBtn:hover{background:#eef2ff}.subjectBtn .small{display:block;color:#667085;font-size:12px;font-weight:700;margin-top:4px}.hierarchyNav{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.hierarchyNav button{border:1px solid var(--border);background:#eef1f6;color:#344054;border-radius:10px;padding:7px 11px;font:inherit;font-weight:850;cursor:pointer}#nounsIntegrated{margin-top:8px;padding:10px}#nounsIntegrated iframe{width:100%;height:900px;border:0;border-radius:14px;background:#fff}@media(max-width:700px){.subjectGrid{grid-template-columns:1fr}#nounsIntegrated iframe{height:1100px}}
 .versionGitHub{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:1000;background:rgba(17,24,39,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 @media(max-width:680px){.controls{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}.wrap{padding:6px 7px 34px}.hero,.exercise{padding:10px}.sentence{min-height:88px;padding:10px;font-size:clamp(19px,5.2vw,26px)}}
 </style>
 <script>
-(function(){var PAGE="grammaire-test.html",BUILD="20261207-03";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
+(function(){var PAGE="grammaire-test.html",BUILD="20261208-01";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
 </script>
 <script src="grammaire-data.js?build=20261021-01"></script>
 </head>
 <body>
 <div class="wrap">
 <a class="home" href="index.html">🏠 Portail des exercices</a>
-<section class="hero card">
-<h1>🧠 Grammaire</h1>
-<div class="sub">Repère toi-même les mots demandés dans la phrase. Rien n’est signalé avant ta réponse.</div>
+<section id="subjectMenu" class="subjectMenu card">
+  <h2>Choisir un sujet de Grammaire</h2>
+  <div class="subjectGrid">
+    <button class="subjectBtn" data-subject="nouns">🔎 Les noms — Caractéristiques<span class="small">Nom propre/commun, genre, nombre, devinettes, faits et mini-histoires</span></button>
+    <button class="subjectBtn" data-subject="identification">🧩 Types de mots — Identification<span class="small">Nom, déterminant, adjectif, mot invariable, verbe ou phrase complète</span></button>
+    <button class="subjectBtn" data-subject="gn">🧱 Groupe du nom — GN<span class="small">Fonction actuelle conservée</span></button>
+    <button class="subjectBtn" data-subject="accords">⚖️ Accords : féminin et pluriel<span class="small">Fonction actuelle conservée</span></button>
+    <button class="subjectBtn" data-subject="verbs">✍️ Verbes<span class="small">Complète et Conjugue</span></button>
+    <button class="subjectBtn" data-subject="familles">🌳 Mots de la même famille<span class="small">Fonction actuelle conservée intégralement</span></button>
+  </div>
+</section>
+<section id="nounsIntegrated" class="card" hidden>
+  <div class="hierarchyNav"><button id="nounsBack">← Retour</button><button id="nounsFinish">⏹ Terminer</button></div>
+  <iframe id="nounsFrame" title="Les noms — Caractéristiques" data-src="noms-grammaire-test.html?build=20261208-01"></iframe>
+</section>
+<section id="grammarHero" class="hero card" hidden>
+<h1 id="sectionTitle">🧠 Grammaire</h1>
+<div id="sectionSub" class="sub">Choisis un sujet dans le menu principal.</div>
+<div class="hierarchyNav"><button id="hierBack">← Retour</button><button id="hierFinish">⏹ Terminer</button></div>
 <div class="controls">
-<div class="control"><label class="title" for="topic">Choisir</label><select id="topic"><option value="noms">Noms</option><option value="determinants">Déterminants</option><option value="adjectifs">Adjectifs</option><option value="gn">Groupe du nom (GN)</option><option value="accords">Accords : féminin et pluriel</option><option value="verbes">Verbes</option><option value="phrases">Phrases</option><option value="familles">Mots de la même famille</option></select><div class="note">D’autres notions pourront être ajoutées plus tard.</div></div>
+<div class="control"><label class="title" for="topic">Type de mot</label><select id="topic"><option value="noms">Nom</option><option value="determinants">Déterminant</option><option value="adjectifs">Adjectif</option><option value="invariables">Mot invariable</option><option value="verbes">Verbe</option><option value="phrases">Phrase — tous les types</option><option value="gn">Groupe du nom (GN)</option><option value="accords">Accords : féminin et pluriel</option><option value="familles">Mots de la même famille</option></select><div class="note">D’autres notions pourront être ajoutées plus tard.</div></div>
 <div class="control" id="levelControl"><label class="title">Niveau des phrases</label><div class="levels"><button class="level active" data-level="1">Niveau 1</button><button class="level" data-level="2">Niveau 2</button><button class="level" data-level="3">Niveau 3</button><button class="level" data-level="mix">Mélange</button></div></div>
 </div>
 <label class="reminderLine"><input type="checkbox" id="showReminder"> Rappel</label>
@@ -73,11 +90,10 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 <section id="verbModeChooser" class="verbModeChooser card" hidden>
 <strong>Verbes — choisis ton jeu</strong>
 <div class="verbModeButtons">
-  <button class="verbModeBtn" data-verbmode="identify">🔎 Identifie</button>
   <button class="verbModeBtn" data-verbmode="complete">✍️ Complète</button>
   <button class="verbModeBtn" data-verbmode="conjugate">📚 Conjugue</button>
 </div>
-<div class="verbModeHelp">Identifie les verbes dans une phrase · Complète la partie variable · Conjugue les 6 personnes.</div>
+<div class="verbModeHelp">Complète la partie variable · Conjugue les 6 personnes.</div>
 <div id="verbModeSummary"></div>
 </section>
 <section id="gnPractice" class="gnPractice card" hidden>
@@ -180,12 +196,12 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 <div id="history" class="history"></div>
 </section>
 </div>
-<div class="versionGitHub">GitHub · Grammaire TEST V1.27</div>
+<div class="versionGitHub">GitHub · Grammaire TEST V2.0</div>
 <script>
 (function(){
 "use strict";
 const bank=window.GRAMMAR_BANK||[];
-let level="1",topic="noms",current=null,answered=false,selected=new Set(),verbMode=null;
+let level="1",topic="noms",current=null,answered=false,selected=new Set(),verbMode=null,grammarSection="menu";
 let used={1:new Set(),2:new Set(),3:new Set()};
 let stats={phrases:0,found:0,missed:0,wrong:0,classAsked:0,classCorrect:0,conjAsked:0,conjCorrect:0,conjPoints:0,fullAsked:0,fullCorrect:0,fullPoints:0,verbIdentifyAsked:0,verbIdentifyCorrect:0,gnAsked:0,gnCorrect:0,gnClassAsked:0,gnClassCorrect:0,gnPoints:0,accordAsked:0,accordCorrect:0,accordWordAsked:0,accordWordCorrect:0,accordPoints:0,history:[]};
 
@@ -249,6 +265,8 @@ const VERB_FORMS={
 "vois":{inf:"voir",tense:"présent",person:"2e personne du singulier"}
 };
 function verbInfoFor(word){return VERB_FORMS[String(word||"").toLowerCase()]||null}
+const INVARIABLES=new Set(["à","après","avant","avec","bien","car","chez","dans","de","dedans","dehors","demain","depuis","derrière","devant","donc","et","ici","jamais","loin","mais","mal","mieux","moins","près","puis","pour","pourquoi","sans","sous","souvent","sur","très","trop","vite","hier","aujourd’hui","bientôt","contre","d’abord","dès","plusieurs"]);
+function isInvariableWord(word){return INVARIABLES.has(String(word||"").toLocaleLowerCase("fr-CA").replace(/[’]/g,"'"))}
 
 const CONJ={
 "être":{
@@ -513,21 +531,22 @@ function finishAccord(){document.getElementById("accordFeedback").innerHTML='<di
 function setAccordMode(mode){accordMode=mode;document.querySelectorAll(".accordMode").forEach(b=>b.classList.toggle("active",b.dataset.accord===mode));updateReminder();newAccordCase()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]))}
 function cap(s){return s?String(s).charAt(0).toUpperCase()+String(s).slice(1):"—"}
-function topicLabel(){return topic==="noms"?"noms":topic==="adjectifs"?"adjectifs":topic==="verbes"?"verbes":topic==="phrases"?"mots connus":"déterminants"}
+function topicLabel(){return topic==="noms"?"noms":topic==="adjectifs"?"adjectifs":topic==="verbes"?"verbes":topic==="invariables"?"mots invariables":topic==="phrases"?"mots connus":"déterminants"}
 function annotation(t){
   if(topic==="noms") return t.noun;
   if(topic==="adjectifs") return t.adj;
   if(topic==="verbes") return t.verb;
-  if(topic==="phrases") return t.noun||t.det||t.adj||t.verb;
+  if(topic==="invariables") return t.inv?{invariable:true}:null;
+  if(topic==="phrases") return t.noun||t.det||t.adj||t.verb||(t.inv?{invariable:true}:null);
   return t.det;
 }
-function wordType(t){if(t.noun)return "nom";if(t.det)return "déterminant";if(t.adj)return "adjectif";if(t.verb)return "verbe";return ""}
+function wordType(t){if(t.noun)return "nom";if(t.det)return "déterminant";if(t.adj)return "adjectif";if(t.verb)return "verbe";if(t.inv)return "mot invariable";return ""}
 function tokenizePlain(text){
   const re=/([A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:[-’'][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*|\d+)/g;
   let out=[],last=0,m;
   while((m=re.exec(text))){
     if(m.index>last)out.push({type:"text",text:text.slice(last,m.index)});
-    out.push({type:"word",text:m[0],det:null,noun:null,adj:null,verb:verbInfoFor(m[0])});
+    out.push({type:"word",text:m[0],det:null,noun:null,adj:null,verb:verbInfoFor(m[0]),inv:isInvariableWord(m[0])});
     last=re.lastIndex;
   }
   if(last<text.length)out.push({type:"text",text:text.slice(last)});
@@ -536,7 +555,7 @@ function tokenizePlain(text){
 function flatten(parts){
   let out=[];
   parts.forEach(p=>{
-    if(p.det||p.noun||p.adj||p.verb) out.push({type:"word",text:p.text,det:p.det||null,noun:p.noun||null,adj:p.adj||null,verb:p.verb||verbInfoFor(p.text)});
+    if(p.det||p.noun||p.adj||p.verb) out.push({type:"word",text:p.text,det:p.det||null,noun:p.noun||null,adj:p.adj||null,verb:p.verb||verbInfoFor(p.text),inv:isInvariableWord(p.text)});
     else out=out.concat(tokenizePlain(p.text));
   });
   return out;
@@ -547,6 +566,7 @@ function phraseHasTopic(p){
   if(topic==="noms") return toks.some(t=>t.noun);
   if(topic==="adjectifs") return toks.some(t=>t.adj);
   if(topic==="verbes") return toks.some(t=>t.verb);
+  if(topic==="invariables") return toks.some(t=>t.inv);
   if(topic==="phrases") return true;
   return toks.some(t=>t.det);
 }
@@ -556,7 +576,7 @@ function choosePhrase(){
     if(String(x.p.level)!==lv) return false;
     if(topic==="phrases"){
       const toks=flatten(x.p.parts||[]);
-      return toks.some(t=>t.noun) && toks.some(t=>t.det) && toks.some(t=>t.adj) && toks.some(t=>t.verb);
+      return toks.some(t=>t.noun) && toks.some(t=>t.det) && toks.some(t=>t.adj) && toks.some(t=>t.verb) && toks.some(t=>t.inv);
     }
     return phraseHasTopic(x.p);
   });
@@ -620,7 +640,7 @@ function check(){
   const perfect=found===total&&wrong===0;
   const label=topicLabel();
   const secondStep=topic==="phrases"
-    ? '<div class="secondStep">👉 <strong>2e étape :</strong> clique sur les mots <strong>verts ou jaunes</strong>. Pour chacun, indique s’il s’agit d’un <strong>Nom</strong>, d’un <strong>Déterminant</strong>, d’un <strong>Adjectif</strong> ou d’un <strong>Verbe</strong>. Les mots jaunes sont ceux que tu avais oubliés. <strong>Un mot bien classé devient bleu</strong>; un mot mal classé devient rouge.</div>'
+    ? '<div class="secondStep">👉 <strong>2e étape :</strong> clique sur les mots <strong>verts ou jaunes</strong>. Pour chacun, indique s’il s’agit d’un <strong>Nom</strong>, d’un <strong>Déterminant</strong>, d’un <strong>Adjectif</strong>, d’un <strong>Verbe</strong> ou d’un <strong>Mot invariable</strong>. Les mots jaunes sont ceux que tu avais oubliés. <strong>Un mot bien classé devient bleu</strong>; un mot mal classé devient rouge.</div>'
     : '<div class="secondStep">👉 <strong>2e étape :</strong> clique maintenant sur chaque mot <strong>vert ou jaune</strong> pour voir ses caractéristiques. Les mots jaunes sont ceux que tu avais oubliés. <strong>Un mot consulté devient bleu</strong>.</div>';
   feedbackEl.innerHTML='<div class="feedback '+(perfect?'good':'practice')+'">'+
     (perfect?'✅ Bravo ! Tous les '+label+' ont été trouvés.':'👍 Correction terminée.')+
@@ -662,6 +682,7 @@ function phraseWordDetails(t){
       (a.noun?'<span class="chip">Se rapporte à : '+esc(a.noun)+'</span>':'')+
       '</div>';
   }
+  if(t.inv){return '<div class="chips" style="margin-top:8px"><span class="chip">Mot invariable</span><span class="chip">Sa forme ne change pas.</span></div>';}
   if(t.verb){
     const a=t.verb;
     return '<div class="verbMeta" style="margin-top:8px"><span class="vmLabel">Verbe :</span> <span class="vmValue">'+esc(cap(a.inf))+'</span> · <span class="vmLabel">Temps :</span> <span class="vmValue">'+esc(cap(a.tense))+'</span> · <span class="vmLabel">Personne :</span> <span class="vmValue">'+esc(a.person)+'</span></div>';
@@ -685,7 +706,8 @@ function showClassifier(t,i){
     '<button class="classifyBtn" data-type="déterminant">Déterminant</button>'+
     '<button class="classifyBtn" data-type="adjectif">Adjectif</button>'+
     '<button class="classifyBtn" data-type="verbe">Verbe</button>'+
-    '</div><div class="note" style="margin-top:6px"><strong>Plus tard :</strong> Pronom · Mot invariable…</div>'+
+    '<button class="classifyBtn" data-type="mot invariable">Mot invariable</button>'+
+    '</div>'+
     '<div id="classifyResult" class="classifyResult"></div>'+
     '<div id="phraseWordDetails"></div>'+
     '<div class="note">Après avoir choisi le type, les caractéristiques déjà apprises apparaissent ici.</div>';
@@ -736,6 +758,8 @@ function showDetail(t){
       (a.position?'<span class="chip">Position : '+esc(a.position)+'</span>':'')+
       (a.noun?'<span class="chip">Se rapporte à : '+esc(a.noun)+'</span>':'')+
       '</div><div class="note">Cette information apparaît seulement après la correction.</div>';
+  }else if(topic==="invariables"){
+    detailEl.innerHTML='<h3>'+esc(t.text)+'</h3><div class="chips"><span class="chip">Mot invariable</span></div><div class="note">Ce mot garde toujours la même forme.</div>';
   }else if(topic==="verbes"){
     detailEl.innerHTML='<h3>'+esc(t.text)+'</h3><div class="verbMeta"><span class="vmLabel">Verbe :</span> <span class="vmValue">'+esc(cap(a.inf))+'</span> · <span class="vmLabel">Temps :</span> <span class="vmValue">'+esc(cap(a.tense))+'</span> · <span class="vmLabel">Personne :</span> <span class="vmValue">'+esc(a.person)+'</span></div><div class="note">Après la correction, identifie l’infinitif, le temps et la personne du verbe.</div>';
   }else{
@@ -759,12 +783,13 @@ function updateStats(){
   document.getElementById("sClassified").textContent=stats.classCorrect+"/"+stats.classAsked;
   const h=document.getElementById("history");
   h.innerHTML=stats.history.length?stats.history.map(x=>
-    '<div class="hist">'+(x.topic==="noms"?"Noms":x.topic==="adjectifs"?"Adjectifs":x.topic==="gn"?"GN":x.topic==="accords"?"Accords":x.topic==="verbes"?"Verbes":x.topic==="phrases"?"Phrase":"Déterminants")+(x.topic==="accords"?' · '+(x.mode==="f"?"Féminin":x.mode==="p"?"Pluriel":"Féminin pluriel"):' · Niveau '+x.level)+' · '+x.found+'/'+x.total+' trouvés'+
+    '<div class="hist">'+(x.topic==="noms"?"Noms":x.topic==="adjectifs"?"Adjectifs":x.topic==="gn"?"GN":x.topic==="accords"?"Accords":x.topic==="verbes"?"Verbes":x.topic==="phrases"?"Phrase":x.topic==="familles"?"Mots de la même famille":x.topic==="invariables"?"Mots invariables":"Déterminants")+(x.topic==="accords"?' · '+(x.mode==="f"?"Féminin":x.mode==="p"?"Pluriel":"Féminin pluriel"):x.topic==="familles"?'':' · Niveau '+x.level)+' · '+x.found+'/'+x.total+' trouvés'+
     (x.wrong?' · '+x.wrong+' faux clic'+(x.wrong>1?'s':''):'')+
     (x.missed?' · '+x.missed+' oublié'+(x.missed>1?'s':''):'')+
     (x.topic==="phrases"&&x.classAsked?' · Types : '+x.classCorrect+'/'+x.classAsked:'')+'</div>'
   ).join(""):'<div class="note">Aucune phrase vérifiée pour le moment.</div>';
 }
+function reminderInvariable(){return '<h3>Rappel — les mots invariables</h3><p>Un <strong>mot invariable</strong> garde toujours la même forme. Il ne change ni en genre ni en nombre.</p><table><thead><tr><th>Exemples</th><th>Utilité</th></tr></thead><tbody><tr><td>avec, dans, sur, sous</td><td>Relier des mots ou préciser un lieu.</td></tr><tr><td>très, souvent, vite, bien</td><td>Préciser le sens d’une action ou d’une qualité.</td></tr><tr><td>mais, et, car</td><td>Relier des idées.</td></tr></tbody></table><p class="note">Le mot reste écrit de la même façon dans toutes les phrases.</p>';}
 function reminderDet(){
   let rows=[["Définis","le, la, les"],["Indéfinis","un, une, des"]];
   if(level==="2"||level==="3"||level==="mix"){
@@ -928,7 +953,11 @@ function helpFamily(){
 function updateFamilySession(){
   document.getElementById("familySession").textContent='Points : '+familyStats.points+' · Réussites : '+familyStats.correct+'/'+familyStats.asked;
 }
-function resetFamilySession(){familyStats={asked:0,correct:0,points:0};newFamilyCase()}
+function resetFamilySession(){
+  familyStats={asked:0,correct:0,points:0};
+  stats.phrases=0;stats.found=0;stats.missed=0;stats.wrong=0;stats.classAsked=0;stats.classCorrect=0;stats.history=[];
+  newFamilyCase();updateStats();
+}
 function finishFamily(){
   familyFinished=true;
   document.getElementById("familyFeedback").innerHTML='<div class="familyFeedback good">Session terminée : '+familyStats.correct+' réussite(s) sur '+familyStats.asked+' question(s), '+familyStats.points+' point(s).</div>';
@@ -955,13 +984,13 @@ function reminderPhrase(){
     '</tbody></table><p class="note" style="font-size:14px;font-weight:900;color:#273568;margin-top:8px">Après <strong>Vérifier ma réponse</strong>, passe à la <strong>2e étape</strong> : clique sur chaque mot vert ou jaune et choisis son type.</p>';
 }
 function updateReminder(){
-  reminderEl.innerHTML=topic==="noms"?reminderNoun():topic==="adjectifs"?reminderAdj():topic==="gn"?reminderGN():topic==="accords"?reminderAccord():topic==="verbes"?reminderVerb():topic==="phrases"?reminderPhrase():topic==="familles"?reminderFamily():reminderDet();
+  reminderEl.innerHTML=topic==="noms"?reminderNoun():topic==="adjectifs"?reminderAdj():topic==="invariables"?reminderInvariable():topic==="gn"?reminderGN():topic==="accords"?reminderAccord():topic==="verbes"?reminderVerb():topic==="phrases"?reminderPhrase():topic==="familles"?reminderFamily():reminderDet();
 }
 function updateInstruction(){
   if(topic==="phrases"){
-    instructionEl.innerHTML='Clique sur tous les <span>noms, déterminants, adjectifs et verbes</span> que tu reconnais, puis vérifie ta sélection.';
+    instructionEl.innerHTML='Clique sur tous les <span>noms, déterminants, adjectifs, verbes et mots invariables</span> que tu reconnais, puis vérifie ta sélection.';
   }else{
-    const lab=topic==="noms"?"noms":topic==="adjectifs"?"adjectifs":topic==="verbes"?"verbes":"déterminants";
+    const lab=topic==="noms"?"noms":topic==="adjectifs"?"adjectifs":topic==="verbes"?"verbes":topic==="invariables"?"mots invariables":"déterminants";
     instructionEl.innerHTML='Clique sur tous les <span>'+lab+'</span> que tu trouves, puis vérifie ta réponse.';
   }
 }
@@ -984,13 +1013,17 @@ topicEl.addEventListener("change",()=>{
   document.getElementById("accordPractice").hidden=topic!=="accords";
   document.getElementById("familyPractice").hidden=topic!=="familles";
   if(topic==="familles"){
+    stats.phrases=0;stats.found=0;stats.missed=0;stats.wrong=0;stats.classAsked=0;stats.classCorrect=0;stats.history=[];updateStats();
     verbMode=null;document.getElementById("gnPractice").hidden=true;document.getElementById("accordPractice").hidden=true;document.getElementById("verbModeChooser").hidden=true;document.getElementById("verbPractice").hidden=true;document.getElementById("verbConjugate").hidden=true;document.querySelector(".exercise").hidden=true;newFamilyCase();
   }else if(topic==="gn"){
     verbMode=null;document.getElementById("verbModeChooser").hidden=true;document.getElementById("verbPractice").hidden=true;document.getElementById("verbConjugate").hidden=true;document.querySelector(".exercise").hidden=true;newGnCase();
   }else if(topic==="accords"){
     document.getElementById("familyPractice").hidden=true;verbMode=null;document.getElementById("gnPractice").hidden=true;document.getElementById("verbModeChooser").hidden=true;document.getElementById("verbPractice").hidden=true;document.getElementById("verbConjugate").hidden=true;document.querySelector(".exercise").hidden=true;newAccordCase();
   }else if(topic==="verbes"){
-    document.getElementById("familyPractice").hidden=true;document.getElementById("gnPractice").hidden=true;document.getElementById("accordPractice").hidden=true;showVerbModeChooser("");
+    document.getElementById("familyPractice").hidden=true;document.getElementById("gnPractice").hidden=true;document.getElementById("accordPractice").hidden=true;
+    if(grammarSection==="identification"){
+      verbMode="identify";document.getElementById("verbModeChooser").hidden=true;document.getElementById("verbPractice").hidden=true;document.getElementById("verbConjugate").hidden=true;document.querySelector(".exercise").hidden=false;document.getElementById("verbIdentifyBack").hidden=true;document.getElementById("verbIdentifyFinish").hidden=true;document.getElementById("newSessionBtn").hidden=false;document.getElementById("nextBtn").textContent="Autre cas";newPhrase();
+    }else showVerbModeChooser("");
   }else{
     document.getElementById("familyPractice").hidden=true;verbMode=null;document.getElementById("gnPractice").hidden=true;document.getElementById("accordPractice").hidden=true;document.getElementById("verbModeChooser").hidden=true;document.getElementById("verbPractice").hidden=true;document.getElementById("verbConjugate").hidden=true;document.querySelector(".exercise").hidden=false;document.getElementById("verbIdentifyBack").hidden=true;document.getElementById("verbIdentifyFinish").hidden=true;document.getElementById("newSessionBtn").hidden=false;document.getElementById("nextBtn").textContent="Autre phrase";newPhrase();
   }
@@ -1064,7 +1097,16 @@ document.getElementById("familyNextBtn").addEventListener("click",newFamilyCase)
 document.getElementById("familyNewBtn").addEventListener("click",resetFamilySession);
 document.getElementById("familyFinishBtn").addEventListener("click",finishFamily);
 
+const subjectMenu=document.getElementById("subjectMenu"),grammarHero=document.getElementById("grammarHero"),nounsIntegrated=document.getElementById("nounsIntegrated"),topicControl=topicEl.closest(".control");
+function hideGrammarWork(){["verbModeChooser","gnPractice","accordPractice","familyPractice","verbPractice","verbConjugate"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});const ex=document.querySelector(".exercise");if(ex)ex.hidden=true;const st=document.querySelector(".stats");if(st)st.hidden=true}
+function showGrammarStats(){const st=document.querySelector(".stats");if(st)st.hidden=false}
+function showMainMenu(){grammarSection="menu";subjectMenu.hidden=false;grammarHero.hidden=true;nounsIntegrated.hidden=true;hideGrammarWork();window.scrollTo(0,0)}
+function activateTopic(value){topicEl.value=value;topicEl.dispatchEvent(new Event("change"))}
+function openSubject(kind){grammarSection=kind;subjectMenu.hidden=true;nounsIntegrated.hidden=true;if(kind==="nouns"){grammarHero.hidden=true;hideGrammarWork();nounsIntegrated.hidden=false;const f=document.getElementById("nounsFrame");if(!f.src)f.src=f.dataset.src;return}grammarHero.hidden=false;showGrammarStats();topicControl.hidden=kind!=="identification";document.getElementById("levelControl").hidden=(kind==="accords"||kind==="familles");if(kind==="identification"){document.getElementById("sectionTitle").textContent="🧩 Types de mots — Identification";document.getElementById("sectionSub").textContent="Choisis un type de mot, ou une phrase complète pour identifier tous les types.";activateTopic(["noms","determinants","adjectifs","invariables","verbes","phrases"].includes(topicEl.value)?topicEl.value:"noms")}else if(kind==="gn"){document.getElementById("sectionTitle").textContent="🧱 Groupe du nom — GN";activateTopic("gn")}else if(kind==="accords"){document.getElementById("sectionTitle").textContent="⚖️ Accords : féminin et pluriel";activateTopic("accords")}else if(kind==="verbs"){document.getElementById("sectionTitle").textContent="✍️ Verbes";document.getElementById("sectionSub").textContent="Choisis Complète ou Conjugue.";activateTopic("verbes")}else if(kind==="familles"){document.getElementById("sectionTitle").textContent="🌳 Mots de la même famille";activateTopic("familles")}window.scrollTo(0,0)}
+document.querySelectorAll(".subjectBtn").forEach(b=>b.addEventListener("click",()=>openSubject(b.dataset.subject)));document.getElementById("hierFinish").addEventListener("click",showMainMenu);document.getElementById("hierBack").addEventListener("click",()=>{if(grammarSection==="identification"){topicEl.focus();window.scrollTo(0,0)}else showMainMenu()});document.getElementById("nounsBack").addEventListener("click",showMainMenu);document.getElementById("nounsFinish").addEventListener("click",showMainMenu);["gnFinishBtn","accordFinishBtn","familyFinishBtn","completeFinishBtn","fullFinishBtn"].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener("click",showMainMenu)});
+
 updateInstruction();updateReminder();updateStats();newPhrase();
+showMainMenu();
 })();
 </script>
 </body>
