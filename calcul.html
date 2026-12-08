@@ -607,7 +607,7 @@
 
 <script>
 (function(){
-  var PAGE="calcul.html", BUILD="20261113-01";
+  var PAGE="calcul.html", BUILD="20261208-02";
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -733,7 +733,7 @@
           class="input-reponse" id="input-reponse"
           placeholder="?"
           onkeydown="if(event.key==='Enter') validerReponse()">
-        <button class="btn-ok" onclick="validerReponse()">OK</button>
+        <button class="btn-ok" onclick="validerReponse()">Vérifier</button>
       </div>
 
       <div class="feedback" id="zone-feedback"></div>
@@ -1199,6 +1199,6 @@ window.addEventListener('load', function() {
   afficherHistoriqueDans('zone-historique');
 });
 </script>
-<div class="versionGitHub">GitHub · Calcul mental V4.4</div>
+<div class="versionGitHub">GitHub · Calcul mental V4.5</div>
 </body>
 </html>

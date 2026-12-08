@@ -53,7 +53,7 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 @media(max-width:680px){.controls{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}.wrap{padding:6px 7px 34px}.hero,.exercise{padding:10px}.sentence{min-height:88px;padding:10px;font-size:clamp(19px,5.2vw,26px)}}
 </style>
 <script>
-(function(){var PAGE="grammaire.html",BUILD="20261207-04";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
+(function(){var PAGE="grammaire.html",BUILD="20261208-02";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
 </script>
 <script src="grammaire-data.js?build=20261021-01"></script>
 </head>
@@ -180,7 +180,7 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 <div id="history" class="history"></div>
 </section>
 </div>
-<div class="versionGitHub">GitHub · Grammaire V1.27</div>
+<div class="versionGitHub">GitHub · Grammaire V1.28</div>
 <script>
 (function(){
 "use strict";
@@ -759,7 +759,7 @@ function updateStats(){
   document.getElementById("sClassified").textContent=stats.classCorrect+"/"+stats.classAsked;
   const h=document.getElementById("history");
   h.innerHTML=stats.history.length?stats.history.map(x=>
-    '<div class="hist">'+(x.topic==="noms"?"Noms":x.topic==="adjectifs"?"Adjectifs":x.topic==="gn"?"GN":x.topic==="accords"?"Accords":x.topic==="verbes"?"Verbes":x.topic==="phrases"?"Phrase":"Déterminants")+(x.topic==="accords"?' · '+(x.mode==="f"?"Féminin":x.mode==="p"?"Pluriel":"Féminin pluriel"):' · Niveau '+x.level)+' · '+x.found+'/'+x.total+' trouvés'+
+    '<div class="hist">'+(x.topic==="noms"?"Noms":x.topic==="adjectifs"?"Adjectifs":x.topic==="gn"?"GN":x.topic==="accords"?"Accords":x.topic==="verbes"?"Verbes":x.topic==="phrases"?"Phrase":x.topic==="familles"?"Mots de la même famille":"Déterminants")+(x.topic==="accords"?' · '+(x.mode==="f"?"Féminin":x.mode==="p"?"Pluriel":"Féminin pluriel"):x.topic==="familles"?'':' · Niveau '+x.level)+' · '+x.found+'/'+x.total+' trouvés'+
     (x.wrong?' · '+x.wrong+' faux clic'+(x.wrong>1?'s':''):'')+
     (x.missed?' · '+x.missed+' oublié'+(x.missed>1?'s':''):'')+
     (x.topic==="phrases"&&x.classAsked?' · Types : '+x.classCorrect+'/'+x.classAsked:'')+'</div>'
@@ -928,7 +928,11 @@ function helpFamily(){
 function updateFamilySession(){
   document.getElementById("familySession").textContent='Points : '+familyStats.points+' · Réussites : '+familyStats.correct+'/'+familyStats.asked;
 }
-function resetFamilySession(){familyStats={asked:0,correct:0,points:0};newFamilyCase()}
+function resetFamilySession(){
+  familyStats={asked:0,correct:0,points:0};
+  stats.phrases=0;stats.found=0;stats.missed=0;stats.wrong=0;stats.classAsked=0;stats.classCorrect=0;stats.history=[];
+  newFamilyCase();updateStats();
+}
 function finishFamily(){
   familyFinished=true;
   document.getElementById("familyFeedback").innerHTML='<div class="familyFeedback good">Session terminée : '+familyStats.correct+' réussite(s) sur '+familyStats.asked+' question(s), '+familyStats.points+' point(s).</div>';
@@ -984,6 +988,7 @@ topicEl.addEventListener("change",()=>{
   document.getElementById("accordPractice").hidden=topic!=="accords";
   document.getElementById("familyPractice").hidden=topic!=="familles";
   if(topic==="familles"){
+    stats.phrases=0;stats.found=0;stats.missed=0;stats.wrong=0;stats.classAsked=0;stats.classCorrect=0;stats.history=[];updateStats();
     verbMode=null;document.getElementById("gnPractice").hidden=true;document.getElementById("accordPractice").hidden=true;document.getElementById("verbModeChooser").hidden=true;document.getElementById("verbPractice").hidden=true;document.getElementById("verbConjugate").hidden=true;document.querySelector(".exercise").hidden=true;newFamilyCase();
   }else if(topic==="gn"){
     verbMode=null;document.getElementById("verbModeChooser").hidden=true;document.getElementById("verbPractice").hidden=true;document.getElementById("verbConjugate").hidden=true;document.querySelector(".exercise").hidden=true;newGnCase();

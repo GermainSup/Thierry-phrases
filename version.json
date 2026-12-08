@@ -6,20 +6,20 @@
       "build": "20261119-01"
     },
     "noms.html": {
-      "version": "V18.5",
-      "build": "20261113-01"
+      "version": "V18.6",
+      "build": "20261208-02"
     },
     "calcul.html": {
-      "version": "V4.4",
-      "build": "20261113-01"
+      "version": "V4.5",
+      "build": "20261208-02"
     },
     "tables.html": {
       "version": "V3.26",
       "build": "20261113-01"
     },
     "grammaire.html": {
-      "version": "V1.27",
-      "build": "20261207-04"
+      "version": "V1.28",
+      "build": "20261208-02"
     },
     "orthographe.html": {
       "version": "V1.17",

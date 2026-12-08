@@ -46,6 +46,12 @@ h1{margin:0 0 4px;font-size:clamp(22px,2.8vw,30px)}
   background:#4767d7;color:white;border-color:#4767d7
 }
 .difficultyNote{margin-top:5px;color:var(--muted);font-size:11px}
+.activityChoices{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.activitySelectBtn{background:#f7f8fc;color:#344054;border:2px solid #d8deea}
+.activitySelectBtn.active{background:#4767d7;color:#fff;border-color:#4767d7}
+.reminderToggle{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px;font-weight:850}
+.reminderToggle input{width:17px;height:17px;accent-color:#4767d7}
+.nounReminder{margin-top:7px;padding:8px 10px;border:1px solid #cbd7ff;border-radius:10px;background:#f7f9ff;font-size:12px;line-height:1.45}
 
 .pill{
   padding:5px 9px;border-radius:999px;background:#f2f4f7;
@@ -231,7 +237,7 @@ th{background:#f8f9fc}
 
 <script>
 (function(){
-  var PAGE="noms.html", BUILD="20261113-01";
+  var PAGE="noms.html", BUILD="20261208-02";
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -270,6 +276,18 @@ th{background:#f8f9fc}
       </div>
       <div id="difficultyNote" class="difficultyNote">
         Niveau 1 : textes courts et repères simples. Niveau 2 : phrases enrichies, devinettes et faits étonnants. Niveau 3 : mini-histoires, énigmes et nombreux « Savais-tu que… » sur les animaux, la nature et l’espace.
+      </div>
+      <div class="activityChoices">
+        <button class="activitySelectBtn active" data-activity="mix">Mélange</button>
+        <button class="activitySelectBtn" data-activity="savastu">💡 Savais-tu que…</button>
+        <button class="activitySelectBtn" data-activity="devinette">🧩 Devinette</button>
+      </div>
+      <label class="reminderToggle"><input type="checkbox" id="showNounReminder"> Rappel</label>
+      <div id="nounReminder" class="nounReminder hidden">
+        <b>Rappel — reconnaître un nom</b><br>
+        Un <b>nom commun</b> désigne une personne, un animal, un lieu, un objet ou une réalité en général : <i>chat, école, planète</i>.
+        Un <b>nom propre</b> désigne un être ou un lieu particulier et commence généralement par une majuscule : <i>Léa, Montréal, Canada</i>.<br>
+        Vérifie aussi son <b>nombre</b> (singulier ou pluriel) et son <b>genre</b> (masculin ou féminin).
       </div>
     </div>
     <div class="statusbar">
@@ -1250,7 +1268,11 @@ function generateSentence(mode){
   const actualLevel = mode==="mix" ? (1+Math.floor(Math.random()*3)) : Number(mode);
   currentLevel=actualLevel;
 
-  const bank=activities.filter(a=>a.level===actualLevel);
+  let bank=activities.filter(a=>a.level===actualLevel);
+  if(activityMode!=="mix"){
+    const filtered=bank.filter(a=>a.kind===activityMode);
+    if(filtered.length) bank=filtered;
+  }
   let available=bank.filter(a=>!usedActivityIds[actualLevel].has(a.id));
 
   if(!available.length){
@@ -1267,6 +1289,7 @@ let phraseNumber=1, currentSentence=[], targets=[], activeIndex=null;
 let selectedType=null, selectedNumber=null, selectedGender=null, history=[];
 let sessionFinished=false, phrasesShown=0;
 let difficultyMode=localStorage.getItem("noms3e_difficulty") || "1";
+let activityMode=localStorage.getItem("noms3e_activity") || "mix";
 let currentLevel=1;
 let currentActivity={kind:"phrase",answer:""};
 
@@ -1792,11 +1815,34 @@ document.querySelectorAll(".difficultyBtn").forEach(btn=>{
   });
 });
 
+
+function applyActivityUI(){
+  document.querySelectorAll(".activitySelectBtn").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.activity===activityMode);
+  });
+}
+document.querySelectorAll(".activitySelectBtn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    activityMode=btn.dataset.activity;
+    localStorage.setItem("noms3e_activity",activityMode);
+    applyActivityUI();
+    resetActivityRotation();
+    phraseNumber++;
+    currentSentence=generateSentence(difficultyMode);
+    renderSentence();
+    window.scrollTo(0,0);
+  });
+});
+document.getElementById("showNounReminder").addEventListener("change",e=>{
+  document.getElementById("nounReminder").classList.toggle("hidden",!e.target.checked);
+});
+
 applyDifficultyUI();
+applyActivityUI();
 renderSessions();
 startNewSession();
 })();
 </script>
-<div class="versionGitHub">GitHub · Noms V18.5</div>
+<div class="versionGitHub">GitHub · Noms V18.6</div>
 </body>
 </html>
