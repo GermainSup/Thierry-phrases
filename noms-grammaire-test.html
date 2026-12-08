@@ -245,7 +245,7 @@ th{background:#f8f9fc}
 
 <script>
 (function(){
-  var PAGE="noms-grammaire-test.html", BUILD="20261208-03";
+  var PAGE="noms-grammaire-test.html", BUILD="20261208-04";
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -1509,9 +1509,9 @@ function openTarget(index){
 
   if(targets[index].answered){
     showStoredFeedback(targets[index]);
-  }else{
-    panel.scrollIntoView();
   }
+  // Garder la phrase visible : aucun défilement automatique vers le panneau de réponse.
+
 }
 
 function choose(group,value,btn){
