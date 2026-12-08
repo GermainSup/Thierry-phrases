@@ -6,8 +6,8 @@
       "build": "20261119-01"
     },
     "noms.html": {
-      "version": "V18.7",
-      "build": "20261208-03"
+      "version": "Redirection vers Grammaire V2.0",
+      "build": "20261208-06"
     },
     "calcul.html": {
       "version": "V4.6",
@@ -18,8 +18,8 @@
       "build": "20261113-01"
     },
     "grammaire.html": {
-      "version": "V1.28",
-      "build": "20261208-02"
+      "version": "V2.0",
+      "build": "20261208-06"
     },
     "orthographe.html": {
       "version": "V1.17",
@@ -48,6 +48,10 @@
     "noms-grammaire-test.html": {
       "version": "V18.7-intégré",
       "build": "20261208-05"
+    },
+    "noms-grammaire.html": {
+      "version": "V18.7-intégré",
+      "build": "20261208-06"
     }
   }
 }
