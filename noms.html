@@ -36,8 +36,10 @@ h1{margin:0 0 4px;font-size:clamp(22px,2.8vw,30px)}
   margin-top:8px;padding:8px 10px;border:1px solid var(--border);
   border-radius:12px;background:#fbfcff
 }
+.difficultyTop{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:14px;align-items:start}
+.difficultyInfo{min-width:0}
 .difficultyTitle{font-weight:850;margin-bottom:5px;font-size:13px}
-.difficultyChoices{display:flex;gap:6px;flex-wrap:wrap}
+.difficultyChoices{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .difficultyBtn{
   background:#eef2ff;color:#3049a1;border:2px solid #cfd8ff;
   padding:6px 10px
@@ -197,6 +199,9 @@ th{background:#f8f9fc}
   .rightPane .panel{position:static}
 }
 @media(max-width:720px){
+  .difficultyTop{grid-template-columns:1fr}
+  .difficultyChoices{justify-content:flex-start}
+
   .groups{grid-template-columns:1fr 1fr;gap:6px}
   .wrap{padding:6px}.hero,.lesson,.section{padding:9px}
   .sentence{min-height:70px;font-size:clamp(16px,4.2vw,21px);padding:8px}
@@ -237,7 +242,7 @@ th{background:#f8f9fc}
 
 <script>
 (function(){
-  var PAGE="noms.html", BUILD="20261208-02";
+  var PAGE="noms.html", BUILD="20261208-03";
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -267,15 +272,19 @@ th{background:#f8f9fc}
       La correction indique aussi le type précis du nom.
     </div>
     <div class="difficultyBox">
-      <div class="difficultyTitle">Difficulté</div>
-      <div class="difficultyChoices">
-        <button class="difficultyBtn" data-mode="1">Niveau 1</button>
-        <button class="difficultyBtn" data-mode="2">Niveau 2</button>
-        <button class="difficultyBtn" data-mode="3">Niveau 3</button>
-        <button class="difficultyBtn" data-mode="mix">Mélange 1 à 3</button>
-      </div>
-      <div id="difficultyNote" class="difficultyNote">
-        Niveau 1 : textes courts et repères simples. Niveau 2 : phrases enrichies, devinettes et faits étonnants. Niveau 3 : mini-histoires, énigmes et nombreux « Savais-tu que… » sur les animaux, la nature et l’espace.
+      <div class="difficultyTop">
+        <div class="difficultyInfo">
+          <div class="difficultyTitle">Difficulté</div>
+          <div id="difficultyNote" class="difficultyNote">
+            Niveau 1 : textes courts et repères simples. Niveau 2 : phrases enrichies, devinettes et faits étonnants. Niveau 3 : mini-histoires, énigmes et nombreux « Savais-tu que… » sur les animaux, la nature et l’espace.
+          </div>
+        </div>
+        <div class="difficultyChoices">
+          <button class="difficultyBtn" data-mode="1">Niveau 1</button>
+          <button class="difficultyBtn" data-mode="2">Niveau 2</button>
+          <button class="difficultyBtn" data-mode="3">Niveau 3</button>
+          <button class="difficultyBtn" data-mode="mix">Mélange 1 à 3</button>
+        </div>
       </div>
       <div class="activityChoices">
         <button class="activitySelectBtn active" data-activity="mix">Mélange</button>
@@ -292,8 +301,9 @@ th{background:#f8f9fc}
     </div>
     <div class="statusbar">
       <div class="pill">Phrase <span id="phraseNo">1</span></div>
-      <div class="pill">Niveau de la phrase : <span id="currentLevel">1</span></div>
-      <div class="pill">Dans la phrase : <span id="phraseProgress">0 / 0</span></div>
+      <div class="pill">Phrases traitées : <span id="phrasesCompleted">0</span></div>
+      <div class="pill">Niveau : <span id="currentLevel">1</span></div>
+      <div class="pill">Mots dans la phrase : <span id="phraseProgress">0 / 0</span></div>
       <div class="pill">Mots réussis : <span id="goodCount">0</span></div>
       <div class="pill">Mots essayés : <span id="attemptCount">0</span></div>
       <div class="pill">Score : <span id="liveScore">—</span></div>
@@ -1287,7 +1297,7 @@ function generateSentence(mode){
 }
 let phraseNumber=1, currentSentence=[], targets=[], activeIndex=null;
 let selectedType=null, selectedNumber=null, selectedGender=null, history=[];
-let sessionFinished=false, phrasesShown=0;
+let sessionFinished=false, phrasesShown=0, completedPhraseIds=new Set();
 let difficultyMode=localStorage.getItem("noms3e_difficulty") || "1";
 let activityMode=localStorage.getItem("noms3e_activity") || "mix";
 let currentLevel=1;
@@ -1422,6 +1432,8 @@ function updatePhraseState(){
   const answered=targets.filter(t=>t.answered).length;
   $("phraseProgress").textContent=`${answered} / ${targets.length}`;
   const complete=phraseCompleted();
+  if(complete) completedPhraseIds.add(phraseNumber);
+  const completedEl=$("phrasesCompleted"); if(completedEl) completedEl.textContent=completedPhraseIds.size;
   nextBtn.disabled=sessionFinished;
   finishBtn.disabled=sessionFinished || history.length===0;
   completionMsg.classList.toggle("hidden", !complete || sessionFinished);
@@ -1605,7 +1617,7 @@ function archiveCurrentSession(){
   const sessions=loadSessions();
   const record={
     date:new Date().toLocaleString("fr-CA"),
-    phrases:phrasesShown,
+    phrases:completedPhraseIds.size,
     words:attempted,
     good,
     percent
@@ -1658,6 +1670,7 @@ function resetCurrentSessionData(){
   phraseNumber=1;
   history.length=0;
   phrasesShown=0;
+  completedPhraseIds=new Set();
   sessionFinished=false;
   activeIndex=null;
   selectedType=null;
@@ -1673,6 +1686,7 @@ function resetCurrentSessionData(){
   $("goodCount").textContent="0";
   $("liveScore").textContent="—";
   $("phraseNo").textContent="1";
+  const completedEl=$("phrasesCompleted"); if(completedEl) completedEl.textContent="0";
   $("phraseProgress").textContent="0 / 0";
 
   panel.classList.add("hidden");
@@ -1843,6 +1857,6 @@ renderSessions();
 startNewSession();
 })();
 </script>
-<div class="versionGitHub">GitHub · Noms V18.6</div>
+<div class="versionGitHub">GitHub · Noms V18.7</div>
 </body>
 </html>

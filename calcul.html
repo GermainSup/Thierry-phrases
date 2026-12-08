@@ -249,13 +249,16 @@
 
   /* Input réponse */
   .zone-reponse {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
     gap: 12px;
+    align-items: stretch;
     margin-bottom: 16px;
   }
 
   .input-reponse {
-    flex: 1;
+    min-width: 0;
+    width: 100%;
     border: 3px solid var(--bleu-clair);
     border-radius: 14px;
     padding: 16px 20px;
@@ -281,7 +284,8 @@
     font-weight: 800;
     cursor: pointer;
     transition: all 0.15s;
-    min-width: 72px;
+    min-width: 118px;
+    white-space: nowrap;
   }
 
   .btn-ok:active { transform: scale(0.95); }
@@ -603,11 +607,16 @@
   .portalReturn{top:7px;left:7px;padding:9px 11px;font-size:13px;border-radius:11px}
 }
 
+
+  @media(max-width:520px){
+    .zone-reponse{grid-template-columns:1fr}
+    .btn-ok{width:100%}
+  }
 </style>
 
 <script>
 (function(){
-  var PAGE="calcul.html", BUILD="20261208-02";
+  var PAGE="calcul.html", BUILD="20261208-03";
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -790,7 +799,7 @@
     </div>
   </div>
 
-  <div style="text-align:center;color:var(--gris);font-size:.78rem;padding:10px 0 18px;">Calcul mental V4.4</div>
+  <div style="text-align:center;color:var(--gris);font-size:.78rem;padding:10px 0 18px;">Calcul mental V4.6</div>
 </div>
 
 <script>
@@ -1199,6 +1208,6 @@ window.addEventListener('load', function() {
   afficherHistoriqueDans('zone-historique');
 });
 </script>
-<div class="versionGitHub">GitHub · Calcul mental V4.5</div>
+<div class="versionGitHub">GitHub · Calcul mental V4.6</div>
 </body>
 </html>
