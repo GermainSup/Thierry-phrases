@@ -54,7 +54,7 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 @media(max-width:680px){.controls{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}.wrap{padding:6px 7px 34px}.hero,.exercise{padding:10px}.sentence{min-height:88px;padding:10px;font-size:clamp(19px,5.2vw,26px)}}
 </style>
 <script>
-(function(){var PAGE="grammaire-test.html",BUILD="20261208-01";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
+(function(){var PAGE="grammaire-test.html",BUILD="20261208-02";fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.pages||!v.pages[PAGE])return;var latest=v.pages[PAGE].build;if(latest&&latest!==BUILD){var u=new URL(window.location.href);u.searchParams.set('build',latest);window.location.replace(u.toString())}}).catch(function(){})})();
 </script>
 <script src="grammaire-data.js?build=20261021-01"></script>
 </head>
@@ -74,14 +74,14 @@ select{width:100%;border:2px solid #cfd8ff;background:#fff;border-radius:9px;pad
 </section>
 <section id="nounsIntegrated" class="card" hidden>
   <div class="hierarchyNav"><button id="nounsBack">← Retour</button><button id="nounsFinish">⏹ Terminer</button></div>
-  <iframe id="nounsFrame" title="Les noms — Caractéristiques" data-src="noms-grammaire-test.html?build=20261208-01"></iframe>
+  <iframe id="nounsFrame" title="Les noms — Caractéristiques" data-src="noms-grammaire-test.html?build=20261208-02"></iframe>
 </section>
 <section id="grammarHero" class="hero card" hidden>
 <h1 id="sectionTitle">🧠 Grammaire</h1>
 <div id="sectionSub" class="sub">Choisis un sujet dans le menu principal.</div>
 <div class="hierarchyNav"><button id="hierBack">← Retour</button><button id="hierFinish">⏹ Terminer</button></div>
 <div class="controls">
-<div class="control"><label class="title" for="topic">Type de mot</label><select id="topic"><option value="noms">Nom</option><option value="determinants">Déterminant</option><option value="adjectifs">Adjectif</option><option value="invariables">Mot invariable</option><option value="verbes">Verbe</option><option value="phrases">Phrase — tous les types</option><option value="gn">Groupe du nom (GN)</option><option value="accords">Accords : féminin et pluriel</option><option value="familles">Mots de la même famille</option></select><div class="note">D’autres notions pourront être ajoutées plus tard.</div></div>
+<div class="control"><label class="title" for="topic">Type de mot</label><select id="topic"><option value="noms">Nom</option><option value="determinants">Déterminant</option><option value="adjectifs">Adjectif</option><option value="invariables">Mot invariable</option><option value="verbes">Verbe</option><option value="phrases">Phrase — tous les types</option></select><div class="note">D’autres notions pourront être ajoutées plus tard.</div></div>
 <div class="control" id="levelControl"><label class="title">Niveau des phrases</label><div class="levels"><button class="level active" data-level="1">Niveau 1</button><button class="level" data-level="2">Niveau 2</button><button class="level" data-level="3">Niveau 3</button><button class="level" data-level="mix">Mélange</button></div></div>
 </div>
 <label class="reminderLine"><input type="checkbox" id="showReminder"> Rappel</label>
@@ -267,6 +267,20 @@ const VERB_FORMS={
 function verbInfoFor(word){return VERB_FORMS[String(word||"").toLowerCase()]||null}
 const INVARIABLES=new Set(["à","après","avant","avec","bien","car","chez","dans","de","dedans","dehors","demain","depuis","derrière","devant","donc","et","ici","jamais","loin","mais","mal","mieux","moins","près","puis","pour","pourquoi","sans","sous","souvent","sur","très","trop","vite","hier","aujourd’hui","bientôt","contre","d’abord","dès","plusieurs"]);
 function isInvariableWord(word){return INVARIABLES.has(String(word||"").toLocaleLowerCase("fr-CA").replace(/[’]/g,"'"))}
+
+const VERB_STATE=new Set(["être","sembler","paraître","devenir","rester","demeurer","avoir l’air"]);
+function verbCategory(inf){return VERB_STATE.has(String(inf||"").toLocaleLowerCase("fr-CA"))?"verbe d’état":"verbe d’action"}
+const INV_PREP=new Set(["à","après","avant","avec","chez","dans","de","depuis","derrière","devant","près","pour","sans","sous","sur","contre"]);
+const INV_CONJ=new Set(["car","donc","et","mais"]);
+const INV_LOC=new Set(["aujourd'hui","d'abord","dès que"]);
+function invariableCategory(word){
+  const w=String(word||"").toLocaleLowerCase("fr-CA").replace(/[’]/g,"'");
+  if(INV_PREP.has(w))return "préposition";
+  if(INV_CONJ.has(w))return "conjonction";
+  if(INV_LOC.has(w))return "locution invariable";
+  return "adverbe";
+}
+
 
 const CONJ={
 "être":{
@@ -682,10 +696,10 @@ function phraseWordDetails(t){
       (a.noun?'<span class="chip">Se rapporte à : '+esc(a.noun)+'</span>':'')+
       '</div>';
   }
-  if(t.inv){return '<div class="chips" style="margin-top:8px"><span class="chip">Mot invariable</span><span class="chip">Sa forme ne change pas.</span></div>';}
+  if(t.inv){return '<div class="chips" style="margin-top:8px"><span class="chip">Mot invariable</span><span class="chip">Catégorie : '+esc(cap(invariableCategory(t.text)))+'</span><span class="chip">Sa forme ne change pas.</span></div>';}
   if(t.verb){
     const a=t.verb;
-    return '<div class="verbMeta" style="margin-top:8px"><span class="vmLabel">Verbe :</span> <span class="vmValue">'+esc(cap(a.inf))+'</span> · <span class="vmLabel">Temps :</span> <span class="vmValue">'+esc(cap(a.tense))+'</span> · <span class="vmLabel">Personne :</span> <span class="vmValue">'+esc(a.person)+'</span></div>';
+    return '<div class="verbMeta" style="margin-top:8px"><span class="vmLabel">Catégorie :</span> <span class="vmValue">'+esc(cap(verbCategory(a.inf)))+'</span> · <span class="vmLabel">Verbe :</span> <span class="vmValue">'+esc(cap(a.inf))+'</span> · <span class="vmLabel">Temps :</span> <span class="vmValue">'+esc(cap(a.tense))+'</span> · <span class="vmLabel">Personne :</span> <span class="vmValue">'+esc(a.person)+'</span></div>';
   }
   return "";
 }
@@ -759,9 +773,9 @@ function showDetail(t){
       (a.noun?'<span class="chip">Se rapporte à : '+esc(a.noun)+'</span>':'')+
       '</div><div class="note">Cette information apparaît seulement après la correction.</div>';
   }else if(topic==="invariables"){
-    detailEl.innerHTML='<h3>'+esc(t.text)+'</h3><div class="chips"><span class="chip">Mot invariable</span></div><div class="note">Ce mot garde toujours la même forme.</div>';
+    detailEl.innerHTML='<h3>'+esc(t.text)+'</h3><div class="chips"><span class="chip">Mot invariable</span><span class="chip">Catégorie : '+esc(cap(invariableCategory(t.text)))+'</span></div><div class="note">Ce mot garde toujours la même forme.</div>';
   }else if(topic==="verbes"){
-    detailEl.innerHTML='<h3>'+esc(t.text)+'</h3><div class="verbMeta"><span class="vmLabel">Verbe :</span> <span class="vmValue">'+esc(cap(a.inf))+'</span> · <span class="vmLabel">Temps :</span> <span class="vmValue">'+esc(cap(a.tense))+'</span> · <span class="vmLabel">Personne :</span> <span class="vmValue">'+esc(a.person)+'</span></div><div class="note">Après la correction, identifie l’infinitif, le temps et la personne du verbe.</div>';
+    detailEl.innerHTML='<h3>'+esc(t.text)+'</h3><div class="verbMeta"><span class="vmLabel">Catégorie :</span> <span class="vmValue">'+esc(cap(verbCategory(a.inf)))+'</span> · <span class="vmLabel">Verbe :</span> <span class="vmValue">'+esc(cap(a.inf))+'</span> · <span class="vmLabel">Temps :</span> <span class="vmValue">'+esc(cap(a.tense))+'</span> · <span class="vmLabel">Personne :</span> <span class="vmValue">'+esc(a.person)+'</span></div><div class="note">Après la correction, observe la catégorie du verbe, son infinitif, son temps et sa personne.</div>';
   }else{
     detailEl.innerHTML='<h3>'+esc(t.text)+'</h3><div class="chips">'+
       '<span class="chip">Déterminant '+esc(a.type)+'</span>'+
@@ -789,7 +803,7 @@ function updateStats(){
     (x.topic==="phrases"&&x.classAsked?' · Types : '+x.classCorrect+'/'+x.classAsked:'')+'</div>'
   ).join(""):'<div class="note">Aucune phrase vérifiée pour le moment.</div>';
 }
-function reminderInvariable(){return '<h3>Rappel — les mots invariables</h3><p>Un <strong>mot invariable</strong> garde toujours la même forme. Il ne change ni en genre ni en nombre.</p><table><thead><tr><th>Exemples</th><th>Utilité</th></tr></thead><tbody><tr><td>avec, dans, sur, sous</td><td>Relier des mots ou préciser un lieu.</td></tr><tr><td>très, souvent, vite, bien</td><td>Préciser le sens d’une action ou d’une qualité.</td></tr><tr><td>mais, et, car</td><td>Relier des idées.</td></tr></tbody></table><p class="note">Le mot reste écrit de la même façon dans toutes les phrases.</p>';}
+function reminderInvariable(){return '<h3>Rappel — les mots invariables</h3><p>Un <strong>mot invariable</strong> garde toujours la même forme. Plusieurs appartiennent à des catégories grammaticales précises.</p><table><thead><tr><th>Catégorie</th><th>Rôle</th><th>Exemples</th></tr></thead><tbody><tr><td><strong>Adverbe</strong></td><td>Précise un verbe, un adjectif ou une phrase.</td><td>bien, vite, souvent, très</td></tr><tr><td><strong>Préposition</strong></td><td>Introduit un complément.</td><td>avec, dans, sur, sous, pour</td></tr><tr><td><strong>Conjonction</strong></td><td>Relie des mots ou des idées.</td><td>mais, et, car, donc</td></tr><tr><td><strong>Locution invariable</strong></td><td>Plusieurs mots forment une expression fixe.</td><td>aujourd’hui, d’abord, dès que</td></tr></tbody></table><p class="note">Au 2e clic, le module indique la catégorie du mot rencontré.</p>';}
 function reminderDet(){
   let rows=[["Définis","le, la, les"],["Indéfinis","un, une, des"]];
   if(level==="2"||level==="3"||level==="mix"){
@@ -852,12 +866,14 @@ function reminderAccord(){
 }
 function reminderVerb(){
   return '<h3>Rappel — les verbes</h3>'+
-    '<p>Un verbe exprime une action, un état ou un changement. Pour l’identifier, cherche son <strong>infinitif</strong>, son <strong>temps</strong> et sa <strong>personne</strong>.</p>'+
-    '<table><thead><tr><th>À observer</th><th>Exemples</th></tr></thead><tbody>'+
+    '<p>Un verbe exprime principalement une <strong>action</strong> ou un <strong>état</strong>. Après l’avoir trouvé, observe sa catégorie, son infinitif, son temps et sa personne.</p>'+
+    '<table><thead><tr><th>Catégorie / caractéristique</th><th>Exemples</th></tr></thead><tbody>'+
+    '<tr><td><strong>Verbe d’action</strong></td><td>courir, écrire, regarder, construire</td></tr>'+
+    '<tr><td><strong>Verbe d’état</strong></td><td>être, sembler, paraître, devenir, rester</td></tr>'+
     '<tr><td><strong>Infinitif</strong></td><td>être, avoir, aimer, aller, finir</td></tr>'+
-    '<tr><td><strong>Temps / formes</strong></td><td>participe présent, présent, imparfait, conditionnel présent, futur simple, futur proche</td></tr>'+
+    '<tr><td><strong>Temps / formes</strong></td><td>présent, imparfait, futur, conditionnel, participe présent…</td></tr>'+
     '<tr><td><strong>Personne</strong></td><td>je, tu, il/elle, nous, vous, ils/elles</td></tr>'+
-    '</tbody></table><p class="note">Le participe présent est une forme non personnelle : il n’a pas de personne conjuguée.</p>';
+    '</tbody></table><p class="note">La distinction action/état aide à comprendre le rôle du verbe dans la phrase.</p>';
 }
 
 const FAMILY_CASES=[
