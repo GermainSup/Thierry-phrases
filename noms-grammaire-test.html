@@ -139,7 +139,14 @@ button{
 .choice:hover{background:#e2e8ff}
 .choice.selected{background:#4767d7;color:#fff;border-color:#4767d7}
 .validate{background:#243b84;color:#fff;margin-top:6px}
+.answerActionRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.answerActionLeft,.answerActionRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .validateRow{display:flex;justify-content:flex-start}
+@media(max-width:720px){
+  .answerActionRow{align-items:stretch}
+  .answerActionLeft,.answerActionRight{width:100%}
+  .answerActionLeft .validate,.answerActionRight button{flex:1}
+}
 button:disabled{opacity:.42;cursor:not-allowed}
 .feedback{margin-top:5px;padding:6px 8px;border-radius:9px;font-weight:750;line-height:1.25;font-size:12px}
 .feedback.good{background:var(--goodbg);color:var(--good)}
@@ -245,7 +252,7 @@ th{background:#f8f9fc}
 
 <script>
 (function(){
-  var PAGE="noms-grammaire-test.html", BUILD="20261208-04";
+  var PAGE="noms-grammaire-test.html", BUILD="20261208-05";
   function checkVersion(){
     fetch('version.json?t=' + Date.now(), {cache:'no-store'})
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -370,19 +377,23 @@ th{background:#f8f9fc}
             </div>
           </div>
 
-          <div class="validateRow"><button id="validateBtn" class="validate" disabled>Vérifier ma réponse</button></div>
+          <div class="answerActionRow">
+            <div class="answerActionLeft"><button id="validateBtn" class="validate" disabled>Vérifier ma réponse</button></div>
+            <div class="answerActionRight">
+              <button id="nextBtn" class="next">Autre phrase</button>
+              <button id="finishBtn" class="finish" disabled>Terminer</button>
+            </div>
+          </div>
           <div id="feedback"></div>
         </div>
       </div>
     </div>
 
-    <div class="small" style="text-align:center;margin-top:6px">
+    <div class="small" style="text-align:center;margin-top:5px">
       Autre phrase = même session · Nouvelle session = archive et repart à zéro · Terminer = clôture la session
     </div>
     <div class="actions">
-      <button id="nextBtn" class="next">Autre phrase</button>
       <button id="newSessionBtn" class="secondary">Nouvelle session</button>
-      <button id="finishBtn" class="finish" disabled>Terminer</button>
     </div>
 
     <div id="finalBox" class="final hidden">
