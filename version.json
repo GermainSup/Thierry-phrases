@@ -39,7 +39,7 @@
     },
     "grammaire-test.html": {
       "version": "V2.0",
-      "build": "20261208-01"
+      "build": "20261208-02"
     },
     "orthographe-test.html": {
       "version": "V1.17",
@@ -47,7 +47,7 @@
     },
     "noms-grammaire-test.html": {
       "version": "V18.7-intégré",
-      "build": "20261208-01"
+      "build": "20261208-02"
     }
   }
 }
