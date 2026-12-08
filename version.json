@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "pages": {
     "index.html": {
       "version": "V3.14",
@@ -23,7 +23,7 @@
     },
     "orthographe.html": {
       "version": "V1.17",
-      "build": "20261207-04"
+      "build": "20261208-01"
     },
     "anglais.html": {
       "version": "V2.1",
