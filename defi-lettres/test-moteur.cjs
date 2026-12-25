@@ -24,7 +24,19 @@ for(let level=1;level<=5;level++){
 }
 const easy=E.solve(letters,lengths,false,1);
 assert.ok(!easy.has('reat'));
-assert.ok(E.validate('réât',letters,lengths,false,easy,new Map()).message.includes('niveau choisi'));
+const easyAccepted=new Map(),easyBonus=new Map();
+const bonus=E.validate('réât',letters,lengths,false,easy,easyAccepted,easyBonus,solutions);
+assert.equal(bonus.type,'bonus');easyBonus.set(bonus.key,bonus.word);
+assert.equal(E.validate('réât',letters,lengths,false,easy,easyAccepted,easyBonus,solutions).type,'duplicate');
+assert.equal(E.validate('tarte',letters,lengths,false,easy,easyAccepted,easyBonus,solutions).type,'error');
+assert.equal(E.validate('pàre',letters,lengths,false,easy,easyAccepted,easyBonus,solutions).type,'error');
+assert.equal(E.validate('râpe',letters,[2,3],false,easy,easyAccepted,easyBonus,solutions).type,'error');
+const level3=E.solve(letters,lengths,false,3),level3Strict=E.solve(letters,lengths,true,3);
+const group=E.validate('raté',letters,lengths,false,level3,new Map(),new Map(),solutions);assert.equal(group.type,'valid');
+const accented=E.validate('raté',letters,lengths,true,level3Strict,new Map(),new Map(),strict);assert.equal(accented.type,'bonus');
+const r=E.validate('râpe',letters,lengths,false,easy,new Map(),easyBonus,solutions);assert.equal(r.type,'bonus');easyBonus.set(r.key,r.word);
+assert.equal(E.validate('râpé',letters,lengths,false,easy,new Map(),easyBonus,solutions).type,'duplicate');
+
 for(let n=4;n<=7;n++)for(const lens of [[2],[3],[4],[n],Array.from({length:n-1},(_,i)=>i+2)])for(const strict of [false,true])for(let level=1;level<=5;level++){
  const d=E.draw(n,lens,strict,level);assert.equal(d.letters.length,n);assert.ok(d.solutions.size);for(const [key,variants] of d.solutions){assert.ok(lens.includes(DefiMoteur.fold(key).length));for(const w of variants)assert.ok(E.minLevel.get(w)<=level);}
 }

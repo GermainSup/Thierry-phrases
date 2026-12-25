@@ -1,4 +1,4 @@
-/* Moteur du défi des lettres, V1.2. */
+/* Moteur du défi des lettres, V1.3. */
 (function(root){
 'use strict';
 const fold=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae');
@@ -35,19 +35,23 @@ function init(words,seeds,difficulty){
   if(!best?.solutions.size){for(const w of pool){const solutions=solve(w,lengths,strict,level);if(solutions.size)return {letters:w,solutions};}}
   return best;
  }
- function validate(raw,letters,lengths,strict,solutions,accepted){
+ function validate(raw,letters,lengths,strict,solutions,accepted,bonuses=new Map(),fullSolutions=solutions){
   const w=clean(raw);if(!w)return {type:'empty',message:'Inscris un mot.'};
   const n=fold(w);if(!/^[a-z]+$/.test(n)||!/^\p{L}+$/u.test(w))return {type:'error',message:'Utilise seulement des lettres, sans espace ni trait d’union.'};
   if(!lengths.includes(n.length))return {type:'error',message:'La longueur de ce mot n’est pas sélectionnée.'};
   let t=letters;for(const c of n){const i=t.indexOf(c);if(i<0)return {type:'error',message:'Cette lettre manque ou est utilisée trop de fois.'};t=t.slice(0,i)+t.slice(i+1);}
   const k=strict?w:n;
-  const variants=solutions.get(k);
-  if(!variants||(!strict&&w!==n&&!variants.includes(w))){
+  const target=solutions.get(k),all=fullSolutions.get(k);
+  if(!all||(!strict&&w!==n&&!all.includes(w))){
    const exists=strict?exact.has(w):(w===n?normalized.has(n):exact.has(w));
    return {type:'error',message:exists?'Ce mot figure dans le lexique complet, mais pas dans le niveau choisi.':'Ce mot ou cette orthographe ne figure pas dans le lexique.'};
   }
-  if(accepted.has(k))return {type:'duplicate',message:'Tu as déjà trouvé cette combinaison !'};
-  return {type:'valid',key:k,word:variants.includes(w)?w:variants[0],variants};
+  if(accepted.has(k)||bonuses.has(k))return {type:'duplicate',message:'Tu as déjà trouvé cette combinaison !'};
+  // En accents facultatifs, le groupe normalisé est unique : s'il contient une
+  // graphie du niveau, il contribue à l'objectif, quelle que soit la variante valide.
+  const preferred=target||all;
+  const word=preferred.includes(w)||w!==n&&all.includes(w)?w:preferred[0];
+  return {type:target?'valid':'bonus',key:k,word,variants:target?[...new Set([...target,word])]:all};
  }
  return {solve,draw,validate,exact,normalized,minLevel};
 }
