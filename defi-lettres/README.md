@@ -1,4 +1,4 @@
-# Le défi des lettres — V1.2 (essai)
+# Le défi des lettres — V1.3 (essai)
 
 Module HTML, CSS et JavaScript pour le portail éducatif de Thierry.
 Aucun serveur, compte, abonnement ni API n'est requis pour jouer après téléchargement. Les définitions facultatives utilisent le Wiktionnaire français via Internet.
@@ -19,6 +19,9 @@ Le lexique est distribué avec le jeu.
 
 8. Choisir un niveau de difficulté : 500 / 1 500 / 4 000 / 10 000 / 20 902 mots de base, soit 2 151 / 6 253 / 15 693 / 35 292 / 64 366 formes admises. Les niveaux sont cumulatifs et classés selon la fréquence d'usage des lemmes dans Grammalecte (pas une liste scolaire officielle).
 9. L'objectif (total et par longueur) est calculé avant le départ pour le tirage réservé. En mode automatique, Autre tirage crée un nouvel objectif sans révéler les lettres.
+
+10. Au niveau 1, avec PARTE, 5 mots ciblés sont disponibles. Un mot du lexique complet respectant les règles, comme râpe, qui est hors de ce niveau, est reconnu comme bonus. Le bonus est affiché séparément, sans affecter le pourcentage. Après 100 % du niveau, il est possible de continuer jusqu'à la fin du temps ou de trouver tous les mots du lexique complet.
+11. Le bouton Retour au portail est désactivé tant que le paramètre `integrated` de la fiche du module dans version.json n'est pas vrai. Il sera activé lors de l'intégration au portail éducatif.
 
 ## Hébergement
 Le dossier `defi-lettres/` doit être conservé tel quel à la racine du portail.
