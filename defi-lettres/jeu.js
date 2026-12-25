@@ -6,6 +6,8 @@ const {fold,compare,init}=window.DefiMoteur;
 const storageKey='thierry.defi-lettres.v1.history';
 let engine=null, history=[], game=null, timer=null;
 let localAvailable=true;
+let definitionRequest=null, definitionId=0, definitionReturn=null;
+const definitionCache=new Map();
 try{history=JSON.parse(localStorage.getItem(storageKey)||'[]');if(!Array.isArray(history))history=[];}catch(e){localAvailable=false;history=[];}
 function choice(parent,name,v,label,type='radio',checked=false){
  const l=el('label','choice'),i=el('input');i.type=type;i.name=name;i.value=v;i.checked=checked;l.append(i,document.createTextNode(' '+label));parent.append(l);return i;
@@ -69,7 +71,11 @@ function groupRender(id,entries,miss=false){
   const group=el('div','group');group.append(el('b','',n+' lettres'));const list=el('div','words');
   const arr=entries.filter(([k])=>fold(k).length===n).sort((a,b)=>compare(a[0],b[0]));
   if(!arr.length)list.append(el('span','empty',miss?'Aucun':'—'));
-  for(const [k,value] of arr){const label=miss?(Array.isArray(value)?value.join(' / '):value):value;list.append(el('span','word',label));}group.append(list);node.append(group);
+  for(const [k,value] of arr){
+   const variants=game.solutions.get(k)||[String(value)], label=miss?(Array.isArray(value)?value.join(' / '):value):value;
+   const button=el('button','word',label);button.type='button';button.title='Consulter la définition de '+label;button.setAttribute('aria-label','Définition : '+label);
+   button.addEventListener('click',()=>openDefinition(variants,miss?variants[0]:value,button));list.append(button);
+  }group.append(list);node.append(group);
  }
 }
 function render(){
@@ -119,7 +125,76 @@ $('hintBtn').addEventListener('click',()=>{
  if(!list.length)list=[...game.solutions.keys()].filter(k=>!game.accepted.has(k));if(!list.length)return;
  const k=list[Math.floor(Math.random()*list.length)],w=fold(k);game.hintKeys.add(k);game.hintsUsed++;$('hintText').textContent='Indice : un mot de '+w.length+' lettres commence par '+w[0].toUpperCase()+'.';$('entry').focus();
 });
-$('start').addEventListener('click',start);$('again').addEventListener('click',start);$('settings').addEventListener('click',()=>{$('game').hidden=true;$('setup').hidden=false;showMessage('setupMessage','');$('start').focus();window.scrollTo(0,0);});
+function showSettings(){
+ if(game&&!game.done&&!confirm('Revenir aux paramètres ? La partie en cours sera abandonnée sans être enregistrée.'))return;
+ clearInterval(timer);timer=null;game=null;
+ $('game').hidden=true;$('setup').hidden=false;showMessage('setupMessage','');$('start').focus();window.scrollTo(0,0);
+}
+$('start').addEventListener('click',start);$('again').addEventListener('click',start);$('settings').addEventListener('click',showSettings);$('returnSettings').addEventListener('click',showSettings);
+
+// Lecture des définitions françaises uniquement. Le HTML distant reste dans un modèle inerte ;
+// seuls les textes sont copiés vers l'interface du jeu, jamais le balisage ni les scripts.
+function extractDefinitions(markup){
+ const template=document.createElement('template');template.innerHTML=markup;
+ const root=template.content.querySelector('.mw-parser-output')||template.content;
+ let french=false,category='',groups=[],count=0;
+ for(const node of root.children){
+  const heading=/^H[234]$/.test(node.tagName)?node:node.classList.contains('mw-heading')?node.querySelector('h2,h3,h4'):null;
+  if(heading){
+   if(heading.tagName==='H2'){french=heading.id==='Français'||!!heading.querySelector('[id="fr"]');category='';continue;}
+   if(!french)continue;
+   category=heading.tagName==='H3'&&heading.querySelector('.titredef')?heading.querySelector('.titredef').textContent.trim():'';
+   continue;
+  }
+  if(!french||!category||node.tagName!=='OL')continue;
+  const definitions=[];
+  for(const li of node.children){
+   if(li.tagName!=='LI'||count>=16)continue;
+   const copy=li.cloneNode(true);copy.querySelectorAll('ul,ol,dl,table,sup.reference,.reference,.citation').forEach(e=>e.remove());
+   const definition=copy.textContent.replace(/\s+/g,' ').trim();
+   if(definition){definitions.push(definition);count++;}
+  }
+  if(definitions.length)groups.push({category,definitions});
+ }
+ return groups;
+}
+function definitionRender(groups){
+ const content=$('definitionContent');content.replaceChildren();
+ for(const group of groups){content.append(el('h3','',group.category));const list=el('ol','definition-list');for(const definition of group.definitions)list.append(el('li','',definition));content.append(list);}
+ $('definitionStatus').textContent=groups.length?'':'Aucune définition française affichable pour cette graphie. Consulte l’entrée complète ci-dessous ; le mot peut néanmoins être valide dans le lexique du jeu.';
+}
+async function lookupDefinition(word){
+ const id=++definitionId;if(definitionRequest)definitionRequest.abort();definitionRequest=null;
+ $('definitionTitle').textContent='Définition : '+word;$('definitionLink').href='https://fr.wiktionary.org/wiki/'+encodeURIComponent(word)+'#Français';
+ $('definitionContent').replaceChildren();$('definitionStatus').textContent='Recherche dans le Wiktionnaire…';
+ $('definitionChoices').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.word===word)));
+ if(definitionCache.has(word)){definitionRender(definitionCache.get(word));return;}
+ const controller=new AbortController();definitionRequest=controller;
+ const timeout=setTimeout(()=>controller.abort(),10000);
+ try{
+  const url=new URL('https://fr.wiktionary.org/w/api.php');
+  url.search=new URLSearchParams({action:'parse',page:word,prop:'text',format:'json',formatversion:'2',origin:'*',redirects:'1'}).toString();
+  const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!response.ok)throw Error('Service non disponible');
+  const data=await response.json();if(id!==definitionId||!$('definition').open)return;
+  if(data.error){definitionRender([]);return;}
+  const groups=extractDefinitions(data.parse?.text||'');definitionCache.set(word,groups);definitionRender(groups);
+ }catch(e){if(id===definitionId&&$('definition').open)$('definitionStatus').textContent='La définition n’a pas pu être chargée (connexion Internet ou service indisponible). Tu peux ouvrir l’entrée complète ci-dessous.';}
+ finally{clearTimeout(timeout);if(definitionRequest===controller)definitionRequest=null;}
+}
+function openDefinition(variants,preferred,button){
+ if(!game)return;if(!game.done){if(remainingMs()<=0)finish('Temps écoulé');else game.pauseStart=Date.now();}
+ definitionReturn=button;
+ const words=[...new Set(variants)];const choiceBox=$('definitionChoices');choiceBox.replaceChildren();choiceBox.hidden=words.length<2;
+ for(const word of words){const b=el('button','secondary',word);b.type='button';b.dataset.word=word;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>lookupDefinition(word));choiceBox.append(b);}
+ $('definition').showModal();$('closeDefinition').focus();lookupDefinition(words.includes(preferred)?preferred:words[0]);
+}
+$('closeDefinition').addEventListener('click',()=>$('definition').close());
+$('definition').addEventListener('close',()=>{
+ definitionId++;if(definitionRequest)definitionRequest.abort();definitionRequest=null;
+ if(game&&!game.done&&game.pauseStart){game.paused+=Date.now()-game.pauseStart;game.pauseStart=0;tick();}
+ if(definitionReturn?.isConnected)definitionReturn.focus();else if(game&&!game.done)$('entry').focus();definitionReturn=null;
+});
 $('rulesBtn').addEventListener('click',()=>{if(game&&!game.done){if(remainingMs()<=0)finish('Temps écoulé');else game.pauseStart=Date.now();}$('rules').showModal();$('closeRules').focus();});
 $('closeRules').addEventListener('click',()=>$('rules').close());
 $('rules').addEventListener('close',()=>{if(game&&!game.done&&game.pauseStart){game.paused+=Date.now()-game.pauseStart;game.pauseStart=0;tick();$('entry').focus();}});

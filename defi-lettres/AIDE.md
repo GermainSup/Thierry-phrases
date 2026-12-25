@@ -6,3 +6,6 @@ au clavier ou en touchant les tuiles. Vérifie chacun avec Entrée ou Vérifier.
 Consulte le Rappel des règles en tout temps, puis ferme-le pour reprendre.
 À la fin, examine tes réponses, tes erreurs et les mots que tu as manqués.
 Pour des manches comparables, conserve les mêmes paramètres.
+
+Clique sur un mot réussi ou manqué pour consulter sa définition (Internet nécessaire).
+Utilise Retour aux paramètres pour modifier les options sans quitter le jeu.
