@@ -1,0 +1,8 @@
+# Aide rapide
+
+Choisis le nombre de lettres du tirage, une ou plusieurs longueurs de mots,
+la durée, les accents et les indices. Commence la partie et saisis les mots
+au clavier ou en touchant les tuiles. Vérifie chacun avec Entrée ou Vérifier.
+Consulte le Rappel des règles en tout temps, puis ferme-le pour reprendre.
+À la fin, examine tes réponses, tes erreurs et les mots que tu as manqués.
+Pour des manches comparables, conserve les mêmes paramètres.
