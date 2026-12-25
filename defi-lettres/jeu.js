@@ -4,7 +4,9 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
 const {fold,compare,init}=window.DefiMoteur;
 const storageKey='thierry.defi-lettres.v1.history';
-let engine=null, history=[], game=null, timer=null;
+let engine=null, history=[], game=null, timer=null, preview=null;
+const levelNames=['','Débutant','Courant','Intermédiaire','Avancé','Complet'];
+const formatNumber=n=>n.toLocaleString('fr-CA');
 let localAvailable=true;
 let definitionRequest=null, definitionId=0, definitionReturn=null;
 const definitionCache=new Map();
@@ -22,6 +24,13 @@ function lengthOptions(reset=false){
 }
 for(let n=4;n<=7;n++)choice($('letterChoices'),'letters',n,n+' lettres','radio',n===5);
 lengthOptions(true);
+for(const info of window.NIVEAUX?.levels||[]){
+ const l=el('label','choice'),i=el('input');i.type='radio';i.name='level';i.value=info.level;i.checked=info.level===2;
+ const label=el('span','level-label','N'+info.level+' · '+levelNames[info.level]);
+ label.append(el('small','',formatNumber(info.lemmas)+' mots de base'));
+ l.append(i,label);$('levelChoices').append(l);
+ const tr=el('tr');[info.level+' · '+levelNames[info.level],formatNumber(info.lemmas),formatNumber(info.forms)].forEach(value=>tr.append(el('td','',value)));$('levelRules').append(tr);
+}
 for(const [s,label] of [[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min'],[0,'Sans limite']])choice($('durationChoices'),'duration',s,label,'radio',s===180);
 $('letterChoices').addEventListener('change',()=>lengthOptions());
 document.querySelectorAll('input[name="draw"]').forEach(i=>i.addEventListener('change',()=>{$('manual').hidden=selected('draw')!=='manual';if(!$('manual').hidden)$('manual').focus();}));
@@ -32,31 +41,55 @@ function displayPct(n){return n.toLocaleString('fr-CA',{maximumFractionDigits:1}
 function historyRender(){
  const box=$('history');box.replaceChildren();$('clearHistory').disabled=!history.length;
  if(!history.length){box.append(el('p','empty',localAvailable?'Aucune partie enregistrée.':'Le navigateur ne permet pas l’enregistrement local.'));$('record').textContent='';return;}
- const t=el('table'), head=el('tr');['Date','Lettres','Durée','Mots','Réussite'].forEach(x=>head.append(el('th','',x)));const h=el('thead');h.append(head);t.append(h);const b=el('tbody');
- for(const r of history.slice(0,20)){const tr=el('tr');[new Date(r.date).toLocaleDateString('fr-CA'),r.letters.toUpperCase(),timeFormat(r.used),r.score+'/'+r.total,displayPct(r.pct)].forEach(s=>tr.append(el('td','',s)));b.append(tr);}
+ const t=el('table'), head=el('tr');['Date','Lettres','Niv.','Durée','Mots','Réussite'].forEach(x=>head.append(el('th','',x)));const h=el('thead');h.append(head);t.append(h);const b=el('tbody');
+ for(const r of history.slice(0,20)){const tr=el('tr');[new Date(r.date).toLocaleDateString('fr-CA'),r.letters.toUpperCase(),r.settings?.level||5,timeFormat(r.used),r.score+'/'+r.total,displayPct(r.pct)].forEach(s=>tr.append(el('td','',s)));b.append(tr);}
  t.append(b);box.append(t);
- const best=history.reduce((a,b)=>b.pct>a.pct?b:a);
- $('record').textContent='Meilleur pourcentage : '+displayPct(best.pct)+' ('+best.score+'/'+best.total+' mots). '+history.length+' partie(s) conservée(s).'+(!localAvailable?' Stockage local indisponible.':'');
+ const level=Number(selected('level')||2),same=history.filter(r=>(r.settings?.level||5)===level);
+ const best=same.reduce((a,b)=>!a||b.pct>a.pct?b:a,null);
+ $('record').textContent=(best?'Meilleur au niveau '+level+' : '+displayPct(best.pct)+' ('+best.score+'/'+best.total+' mots). ':'Aucun résultat au niveau '+level+'. ')+history.length+' partie(s) conservée(s).'+(!localAvailable?' Stockage local indisponible.':'');
 }
 function saveHistory(r){history.unshift(r);history=history.slice(0,200);try{localStorage.setItem(storageKey,JSON.stringify(history));}catch(e){localAvailable=false;}historyRender();}
 $('clearHistory').addEventListener('click',()=>{if(confirm('Effacer toutes les parties enregistrées sur cet appareil ?')){history=[];try{localStorage.removeItem(storageKey);}catch(e){localAvailable=false;}historyRender();}});
 historyRender();
 function config(){
- const n=Number(selected('letters')), lengths=[...document.querySelectorAll('input[name=length]:checked')].map(i=>Number(i.value)),duration=Number(selected('duration')),strict=selected('accents')==='strict',manual=selected('draw')==='manual',hints=$('hints').checked;
+ const n=Number(selected('letters')), lengths=[...document.querySelectorAll('input[name=length]:checked')].map(i=>Number(i.value)),duration=Number(selected('duration')),strict=selected('accents')==='strict',manual=selected('draw')==='manual',hints=$('hints').checked,level=Number(selected('level'));
+ if(!level)throw Error('Sélectionne un niveau de difficulté.');
  if(!lengths.length)throw Error('Sélectionne au moins une longueur de mot.');
  const letters=fold($('manual').value.replace(/\s/g,''));
  if(manual&&(!/^[a-z]+$/.test(letters)||letters.length!==n))throw Error('Inscris exactement '+n+' lettres (les espaces sont facultatifs).');
- return {n,lengths,duration,strict,manual,hints,letters};
+ return {n,lengths,duration,strict,manual,hints,letters,level};
 }
-function start(){
+function configKey(cfg){return JSON.stringify([cfg.n,cfg.lengths,cfg.strict,cfg.level,cfg.manual,cfg.manual?cfg.letters:'']);}
+function refreshPreview(force=false){
+ if(!engine)return null;
+ const selectedLevel=Number(selected('level')),info=window.NIVEAUX.levels.find(x=>x.level===selectedLevel);
+ if(info)$('levelDescription').textContent=formatNumber(info.lemmas)+' mots de base · '+formatNumber(info.forms)+' formes admises (toutes longueurs de 2 à 7).';
+ $('redraw').hidden=selected('draw')==='manual';
+ try{
+  const cfg=config(),key=configKey(cfg);
+  if(force||!preview||preview.key!==key){
+   const result=cfg.manual?{letters:cfg.letters,solutions:engine.solve(cfg.letters,cfg.lengths,cfg.strict,cfg.level)}:engine.draw(cfg.n,cfg.lengths,cfg.strict,cfg.level);
+   preview={key,result};
+  }
+  const result=preview.result,total=result?.solutions.size||0;
+  $('targetCount').textContent=total+' mot'+(total===1?'':'s')+' à trouver';
+  $('targetBreakdown').textContent=cfg.lengths.map(n=>n+' lettres : '+[...(result?.solutions.keys()||[])].filter(k=>fold(k).length===n).length).join(' · ');
+  $('targetHelp').textContent=total?(cfg.manual?'Objectif exact pour ce tirage manuel.':'Tirage réservé : les lettres seront révélées au départ.'):(cfg.manual?'Aucun mot à ce niveau. Modifie les lettres, les longueurs ou le niveau.':'Aucun mot à ce niveau. Essaie un autre tirage ou un autre niveau.');
+  $('start').disabled=!total;return total?result:null;
+ }catch(e){preview=null;$('targetCount').textContent='Objectif à déterminer';$('targetBreakdown').textContent='';$('targetHelp').textContent=e.message;$('start').disabled=true;return null;}
+}
+$('setup').addEventListener('change',e=>{refreshPreview();if(e.target.name==='level')historyRender();});
+$('manual').addEventListener('input',()=>refreshPreview());
+$('redraw').addEventListener('click',()=>refreshPreview(true));
+function start(fresh=false){
  if(!engine)return;
  try{
-  const cfg=config(), result=cfg.manual?{letters:cfg.letters,solutions:engine.solve(cfg.letters,cfg.lengths,cfg.strict)}:engine.draw(cfg.n,cfg.lengths,cfg.strict);
-  if(!result.solutions.size)throw Error('Aucun mot possible pour ce tirage et ces longueurs. Essaie d’autres lettres.');
+  const cfg=config(),result=refreshPreview(fresh===true);
+  if(!result?.solutions.size)throw Error('Aucun mot possible pour ce tirage et ces longueurs. Essaie d’autres lettres ou un autre niveau.');
   clearInterval(timer);game={...cfg,...result,accepted:new Map(),rejected:[],errors:0,duplicates:0,hintsUsed:0,hintKeys:new Set(),started:Date.now(),paused:0,pauseStart:0,done:false};
   $('setup').hidden=true;$('game').hidden=false;$('entryArea').hidden=false;$('resultActions').hidden=true;$('banner').hidden=true;$('missedSection').hidden=true;
   $('tiles').replaceChildren();for(const c of game.letters){const tile=el('button','tile',c.toUpperCase());tile.type='button';tile.setAttribute('aria-label','Ajouter '+c.toUpperCase());tile.addEventListener('click',()=>{if(game.done)return;$('entry').value+=c;$('entry').focus();});$('tiles').append(tile);}
-  $('hintBtn').hidden=!game.hints;$('hintText').textContent='';$('entry').value='';showMessage('feedback','');$('configSummary').textContent=game.n+' lettres proposées · mots de '+game.lengths.join(', ')+' lettres · '+(game.duration?game.duration/60+' min':'sans limite')+' · accents '+(game.strict?'obligatoires':'facultatifs')+'.';
+  $('hintBtn').hidden=!game.hints;$('hintText').textContent='';$('entry').value='';showMessage('feedback','');$('configSummary').textContent='Niveau '+game.level+' — '+levelNames[game.level]+' · '+game.n+' lettres proposées · mots de '+game.lengths.join(', ')+' lettres · '+(game.duration?game.duration/60+' min':'sans limite')+' · accents '+(game.strict?'obligatoires':'facultatifs')+'.';
   render();tick();timer=setInterval(tick,150);$('entry').focus();window.scrollTo(0,0);
  }catch(e){$('setup').hidden=false;$('game').hidden=true;showMessage('setupMessage',e.message,'err');}
 }
@@ -114,7 +147,7 @@ function finish(title){
  $('resultDetails').textContent=count+' sur '+total+' mots · '+displayPct(percent(count,total))+' de réussite · '+game.errors+' erreur(s) · '+game.duplicates+' doublon(s) · '+game.hintsUsed+' indice(s) · '+timeFormat(elapsed)+' utilisé.';
  groupRender('missed',[...game.solutions].filter(([k])=>!game.accepted.has(k)),true);render();
  document.querySelectorAll('.tile').forEach(t=>t.disabled=true);
- saveHistory({date:new Date().toISOString(),letters:game.letters,score:count,total,pct:percent(count,total),used:elapsed,errors:game.errors,duplicates:game.duplicates,hints:game.hintsUsed,settings:{n:game.n,lengths:game.lengths,duration:game.duration,strict:game.strict}});
+ saveHistory({date:new Date().toISOString(),letters:game.letters,score:count,total,pct:percent(count,total),used:elapsed,errors:game.errors,duplicates:game.duplicates,hints:game.hintsUsed,settings:{n:game.n,lengths:game.lengths,duration:game.duration,strict:game.strict,level:game.level}});
  $('again').focus();
 }
 $('wordForm').addEventListener('submit',add);
@@ -128,9 +161,9 @@ $('hintBtn').addEventListener('click',()=>{
 function showSettings(){
  if(game&&!game.done&&!confirm('Revenir aux paramètres ? La partie en cours sera abandonnée sans être enregistrée.'))return;
  clearInterval(timer);timer=null;game=null;
- $('game').hidden=true;$('setup').hidden=false;showMessage('setupMessage','');$('start').focus();window.scrollTo(0,0);
+ $('game').hidden=true;$('setup').hidden=false;showMessage('setupMessage','');refreshPreview(true);$('start').focus();window.scrollTo(0,0);
 }
-$('start').addEventListener('click',start);$('again').addEventListener('click',start);$('settings').addEventListener('click',showSettings);$('returnSettings').addEventListener('click',showSettings);
+$('start').addEventListener('click',()=>start());$('again').addEventListener('click',()=>start(true));$('settings').addEventListener('click',showSettings);$('returnSettings').addEventListener('click',showSettings);
 
 // Lecture des définitions françaises uniquement. Le HTML distant reste dans un modèle inerte ;
 // seuls les textes sont copiés vers l'interface du jeu, jamais le balisage ni les scripts.
@@ -201,6 +234,6 @@ $('rules').addEventListener('close',()=>{if(game&&!game.done&&game.pauseStart){g
 $('back').addEventListener('click',e=>{if(game&&!game.done&&!confirm('Quitter la partie en cours ? Elle ne sera pas enregistrée.'))e.preventDefault();});
 try{
  if(!Array.isArray(window.LEXIQUE)||!window.LEXIQUE.length||!window.TIRAGES)throw Error('Le fichier lexique.js est manquant.');
- engine=init(window.LEXIQUE,window.TIRAGES);$('dictionaryCount').textContent=window.LEXIQUE.length.toLocaleString('fr-CA');$('start').disabled=false;
+ engine=init(window.LEXIQUE,window.TIRAGES,window.NIVEAUX);$('dictionaryCount').textContent=window.LEXIQUE.length.toLocaleString('fr-CA');refreshPreview();
 }catch(e){showMessage('setupMessage','Impossible de charger le dictionnaire : '+e.message,'err');}
 })();
