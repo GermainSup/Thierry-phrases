@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4767d7">
+<title>Le défi des lettres — Exercices éducatifs interactifs</title>
+<style>
+*{box-sizing:border-box} :root{--blue:#4767d7;--blue-dark:#3049a1;--ink:#18233f;--muted:#667085;--border:#d8deea;--green:#17653b;--pale:#edf2ff}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eef3ff,#f8faff);min-height:100vh}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bb6ff;outline-offset:3px}button{cursor:pointer;border:1px solid transparent;border-radius:9px;padding:10px 15px;font-weight:700;line-height:1.2}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--blue);color:white}.secondary{background:#fff;border-color:#cbd5e8;color:var(--blue-dark)}.soft{background:#eef2ff;color:#3049a1}.danger{background:white;border-color:#e8c4c4;color:#9a3030}
+.wrap{max-width:1120px;margin:auto;padding:12px 14px 40px}header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.back{background:var(--blue);color:#fff;border-radius:9px;padding:10px 13px;text-decoration:none;font-weight:800;white-space:nowrap}header h1{font-size:clamp(21px,3.4vw,32px);margin:0;text-align:center;line-height:1.1}.panel{background:white;border:1px solid var(--border);border-radius:15px;padding:16px;box-shadow:0 4px 12px rgba(31,42,68,.05)}.panel h2{font-size:19px;margin:0 0 12px}.sub{color:var(--muted);font-size:14px;margin:5px 0 12px}.config{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}.config fieldset{border:1px solid var(--border);border-radius:10px;padding:11px;margin:0 0 11px;min-width:0}.config legend{font-weight:750;padding:0 5px}.choices{display:flex;flex-wrap:wrap;gap:8px}.choice{display:inline-flex;align-items:center;gap:6px;border:1px solid #d8deea;border-radius:8px;padding:8px 10px;background:#fff;cursor:pointer;min-height:40px}.choice:has(input:checked){background:#eef2ff;border-color:#9baeea;color:#3049a1;font-weight:700}input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:18px;height:18px;margin:0}.manual{width:100%;margin-top:9px;text-transform:uppercase;letter-spacing:2px}input[type=text]{border:1px solid #a8b7d5;border-radius:9px;padding:10px 13px;min-width:0;background:#fff;color:var(--ink);font-size:18px}.note{background:#edf2ff;border:1px solid #dce4fc;border-radius:9px;padding:10px;color:#3049a1;font-size:14px;line-height:1.45}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.actions .primary{min-width:145px}.message{min-height:24px;font-weight:650;font-size:14px;margin:6px 0 0;color:var(--muted)}.message.ok{color:var(--green)}.message.err{color:#a23535}
+.gamehead{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px 16px}.tiles{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center}.tile{background:#4767d7;color:white;box-shadow:0 3px 0 #3049a1;width:clamp(36px,7vw,57px);height:clamp(42px,7vw,58px);display:grid;place-items:center;border-radius:10px;font-weight:850;font-size:clamp(24px,4vw,33px);padding:0}.tile:hover{background:#3855be}.metrics{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.metric{text-align:center;min-width:76px}.metric span{font-size:12px;color:var(--muted);display:block}.metric strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}.metric .time-low{color:#a23535}.progress{height:8px;background:#e5eaf3;border-radius:9px;overflow:hidden;margin-top:5px}.progress div{height:100%;background:#32966b;transition:width .15s}
+.gamegrid{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:10px}.entryform{display:flex;gap:8px;align-items:stretch}.entryform input{flex:1;width:100%}.groups{margin-top:10px}.group{display:grid;grid-template-columns:83px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid #e8edf5;align-items:start}.group:last-child{border-bottom:0}.group b{font-size:14px;color:#3049a1}.words{display:flex;flex-wrap:wrap;gap:5px;align-items:start}.word{padding:5px 9px;border-radius:7px;border:1px solid #c6e2d1;background:#eef8f1;color:#17653b;font-weight:650;line-height:1.3;overflow-wrap:anywhere;max-width:100%}.missed .word{background:#f4f6fb;border-color:#dce3ee;color:#384660;font-weight:500}.empty{color:var(--muted);font-size:13px}.statline{margin-bottom:13px}.statline strong{display:flex;justify-content:space-between;font-size:14px}.history{max-height:210px;overflow:auto}.history table{width:100%;border-collapse:collapse;font-size:13px}.history td,.history th{padding:7px 5px;border-bottom:1px solid #e8edf5;text-align:left}.history th{color:var(--muted);font-size:12px}.history td:last-child,.history th:last-child{text-align:right}.rejects{font-size:13px;color:#7e3232;overflow-wrap:anywhere}.rejects li{margin:4px 0}.resultbanner{background:#eaf7ef;border:1px solid #c5e4cd;color:#175b35;border-radius:10px;padding:12px 15px;margin:10px 0}.resultbanner h2{margin:0 0 4px}.badge{position:fixed;bottom:5px;left:50%;transform:translateX(-50%);background:rgba(17,24,39,.92);color:white;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;z-index:3}
+dialog{width:min(720px,calc(100vw - 24px));max-height:85vh;overflow:auto;border:1px solid var(--border);border-radius:15px;padding:0;color:var(--ink);box-shadow:0 12px 50px #14213d44}dialog::backdrop{background:#18233f88}dialog .dialoghead{position:sticky;top:0;background:white;border-bottom:1px solid var(--border);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px}dialog h2{margin:0;font-size:22px}dialog .body{padding:4px 20px 20px;line-height:1.55}dialog h3{margin:14px 0 4px;font-size:17px}dialog p,dialog ul{margin:5px 0 9px}dialog ul{padding-left:23px}dialog .ex{background:#edf2ff;border-radius:8px;padding:10px 12px}.rules{white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}
+@media(max-width:760px){.config,.gamegrid{grid-template-columns:1fr}.gamehead{grid-template-columns:1fr}.wrap{padding:8px 8px 36px}header{flex-wrap:wrap;justify-content:space-between}header h1{order:3;width:100%;margin:4px 0}.panel{padding:12px}.gamegrid{gap:8px}.group{grid-template-columns:68px 1fr}.metrics{gap:8px}.choice{padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a id="back" class="back" href="../index.html">← Retour au portail</a><h1>🔤 Le défi des lettres</h1><button id="rulesBtn" class="secondary rules">📘 Rappel des règles</button></header>
+<main>
+<section id="setup" class="config">
+ <div class="panel"><h2>Préparer la partie</h2><p class="sub">Choisis les lettres, les longueurs et le temps. Tous les paramètres sont ajustables.</p>
+ <fieldset><legend>Nombre de lettres proposées</legend><div class="choices" id="letterChoices"></div></fieldset>
+ <fieldset><legend>Longueur des mots à trouver</legend><div class="choices" id="lengthChoices"></div><p class="sub">Coche une ou plusieurs longueurs. Chaque mot doit avoir exactement une longueur cochée.</p></fieldset>
+ <fieldset><legend>Durée</legend><div class="choices" id="durationChoices"></div></fieldset>
+ <fieldset><legend>Tirage</legend><div class="choices"><label class="choice"><input type="radio" name="draw" value="auto" checked> Automatique</label><label class="choice"><input type="radio" name="draw" value="manual"> Manuel</label></div><input type="text" id="manual" class="manual" placeholder="Ex. PARTE" autocomplete="off" aria-label="Lettres du tirage manuel" hidden></fieldset>
+ </div>
+ <div class="panel"><h2>Options</h2>
+ <fieldset><legend>Accents</legend><div class="choices"><label class="choice"><input type="radio" name="accents" value="optional" checked> Facultatifs</label><label class="choice"><input type="radio" name="accents" value="strict"> Obligatoires</label></div><p class="sub">Facultatifs : une même combinaison sans accents compte une fois. Obligatoires : graphies distinctes comptées séparément.</p></fieldset>
+ <fieldset><legend>Aide</legend><label class="choice"><input type="checkbox" id="hints" checked> Autoriser les indices</label><p class="sub">Un indice révèle uniquement la première lettre d'un mot manquant et sa longueur. Il ne compte pas comme mot trouvé.</p></fieldset>
+ <p class="note"><strong>Dictionnaire complet :</strong> Grammalecte 7.7 — <span id="dictionaryCount">chargement…</span> formes retenues. Français courant, formes conjuguées, pluriels, orthographes classique et rectifiée, mots rares et québécismes présents dans la source.</p>
+ <div class="actions"><button id="start" class="primary" disabled>▶ Commencer</button></div><p id="setupMessage" class="message" role="status" aria-live="polite"></p>
+ <h2>Historique local</h2><div id="history" class="history"></div><p id="record" class="sub"></p><button id="clearHistory" class="secondary">Effacer l’historique</button>
+ </div>
+</section>
+<section id="game" hidden>
+ <div class="panel gamehead"><div id="tiles" class="tiles" aria-label="Lettres proposées"></div><div class="metrics">
+ <div class="metric"><span id="timeLabel">Temps restant</span><strong id="clock">3:00</strong></div>
+ <div class="metric"><span>Mots trouvés</span><strong id="score">0 / 0</strong></div>
+ <div class="metric"><span>Réussite</span><strong id="pct">0 %</strong></div>
+ <div class="metric"><span>Erreurs</span><strong id="errors">0</strong></div></div></div>
+ <div id="banner" class="resultbanner" hidden><h2 id="resultTitle">Partie terminée</h2><div id="resultDetails"></div></div>
+ <div class="gamegrid">
+  <div class="panel">
+   <div id="entryArea">
+    <h2>Trouve un mot</h2>
+    <form id="wordForm" class="entryform"><label class="sr" for="entry">Ton mot</label><input id="entry" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="Écris un mot…"><button class="primary" type="submit">Vérifier</button></form>
+    <p id="feedback" class="message" role="status" aria-live="polite"></p>
+    <div class="actions"><button id="hintBtn" class="soft">💡 Indice</button><button id="finish" class="secondary">Terminer</button></div>
+    <p id="hintText" class="sub" aria-live="polite"></p>
+   </div>
+   <div id="resultActions" class="actions" hidden><button id="again" class="primary">Nouvelle partie</button><button id="settings" class="secondary">Paramètres</button></div>
+   <h2 style="margin-top:15px">✅ Tes mots réussis</h2><div id="accepted" class="groups"></div>
+   <div id="missedSection" hidden><h2 style="margin-top:20px">Mots à découvrir</h2><p class="sub">Toutes les solutions manquées selon le lexique et la configuration. Les variantes possibles sont regroupées en mode accents facultatifs.</p><div id="missed" class="groups missed"></div></div>
+  </div>
+  <aside class="panel"><h2>Progression</h2><div id="progress"></div><p id="configSummary" class="note"></p><h2>Essais refusés</h2><div id="rejected" class="rejects"><p class="empty">Aucun essai refusé.</p></div></aside>
+ </div>
+</section>
+</main></div>
+<div class="badge">GitHub · Défi des lettres V1.0 — essai</div>
+<dialog id="rules"><div class="dialoghead"><h2>📘 Rappel des règles</h2><button class="primary" id="closeRules">Fermer ×</button></div><div class="body">
+<h3>1. Le but du jeu</h3><p>Trouve le plus de mots français possibles avec les lettres proposées, avant la fin du délai. En mode sans limite, termine quand tu le désires.</p>
+<h3>2. Les lettres du tirage</h3><p>Le tirage contient 4, 5, 6 ou 7 lettres. Tu peux les utiliser dans n'importe quel ordre et n'en utiliser qu'une partie. Chaque lettre ne peut servir qu'une fois <strong>par mot</strong>, sauf si elle apparaît plusieurs fois dans le tirage. Tu peux réutiliser toutes les lettres pour chaque nouveau mot.</p>
+<div class="ex"><strong>Exemple : C H A T S</strong><br>✅ chat, chats, tas, as<br>❌ chasse (deux S et un E absent), chaton (O et N absents).</div>
+<h3>3. La longueur des mots</h3><p>Choisis une ou plusieurs longueurs de 2 à 7 lettres, selon le nombre de lettres du tirage. Si tu coches seulement 3 lettres, accepte uniquement des mots de 3 lettres : <em>tas</em> est accepté, mais <em>chat</em> est refusé pour cette partie.</p>
+<h3>4. Les mots reconnus</h3><ul><li>Noms communs, adjectifs, verbes à l'infinitif et conjugués, participes, pronoms, adverbes, prépositions, etc.</li><li>Les féminins, pluriels et orthographes classiques ou rectifiées présentes dans le lexique sont acceptés.</li><li>Les noms propres, sigles, symboles, abréviations typographiques, espaces, apostrophes et traits d'union sont exclus. Les mots lexicalisés comme <em>photo</em> et <em>vélo</em> sont acceptés.</li><li>Un mot est valide seulement s'il figure dans l'extrait du lexique Grammalecte 7.7. Les mots rares, régionaux et familiers peuvent y figurer.</li></ul>
+<h3>5. Les accents et les ligatures</h3><ul><li>Les tuiles sont affichées sans accents. Un E peut servir pour E, É, È, Ê ou Ë ; un C pour C ou Ç.</li><li><strong>Accents facultatifs :</strong> écris la graphie correcte ou entièrement sans accents. Pare et paré comptent pour une seule combinaison. Une graphie avec des accents incorrects est refusée.</li><li><strong>Accents obligatoires :</strong> pare et paré sont deux mots distincts ; il faut les écrire correctement.</li><li>Œ et Æ utilisent respectivement deux lettres (O + E ou A + E). En mode strict, écris la ligature si elle est exigée par le lexique.</li></ul>
+<h3>6. Jouer et vérifier</h3><p>Écris un mot au clavier ou touche les tuiles pour le former. Appuie sur <strong>Vérifier</strong> ou sur Entrée. Les mots validés restent affichés. Un doublon ne rapporte pas de point et n'est pas une erreur. Les autres essais refusés font augmenter le compteur d'erreurs, sans retirer de point.</p>
+<h3>7. Les indices et le temps</h3><p>Si les indices sont autorisés, le jeu donne la première lettre et la longueur d'un mot encore à trouver, sans dévoiler le mot. Le chronomètre est mis en pause pendant la consultation de ce rappel et reprend quand tu le fermes. Il ne s'arrête pas quand tu changes d'onglet.</p>
+<h3>8. Les résultats</h3><p>Un mot validé = un point. Quand le temps est écoulé, que tous les mots sont trouvés ou que tu choisis Terminer, le jeu affiche les mots réussis, tous les mots manqués, les essais refusés, le temps utilisé et ton pourcentage : mots trouvés ÷ mots possibles × 100. Les résultats s'enregistrent dans ce navigateur uniquement, si son stockage local est disponible.</p>
+<p class="sub">Le maximum est exact pour ce lexique et les longueurs sélectionnées, pas pour l'ensemble de la langue française. Source : Grammalecte 7.7 (MPL-2.0).</p>
+</div></dialog>
+<script>
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+ fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+  const latest=v?.pages?.['defi-lettres/defi-lettres.html']?.build, build='20261225-01';
+  const u=new URL(location.href);
+  if(latest&&latest!==build&&u.searchParams.get('build')!==latest){u.searchParams.set('build',latest);location.replace(u);}
+ }).catch(()=>{});
+}
+</script>
+<script src="lexique.js"></script><script src="moteur.js"></script><script src="jeu.js"></script>
+</body></html>
