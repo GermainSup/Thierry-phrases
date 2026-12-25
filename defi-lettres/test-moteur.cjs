@@ -42,3 +42,25 @@ for(let n=4;n<=7;n++)for(const lens of [[2],[3],[4],[n],Array.from({length:n-1},
 }
 console.log('Tests moteur réussis :',found.size,'mots du joueur,',9/solutions.size*100,'%');
 console.log([...solutions.values()].map(v=>v.join('/')).sort().join(', '));
+
+// Toute la réserve, pas seulement les mots de base ou les tirages présélectionnés.
+const sig=DefiMoteur.signature;
+for(const [n,expected] of [[4,200],[5,1440]]){
+ const saved=new Map(),storage={load:k=>saved.get(k),save:(k,v)=>saved.set(k,[...v])};
+ let engine=DefiMoteur.init(LEXIQUE,TIRAGES,NIVEAUX,storage);
+ const pool=new Set(engine.drawPool(n,[4],1));assert.equal(pool.size,expected);
+ const seen=new Set();let last='';
+ for(let i=0;i<expected;i++){
+  // Simule une fermeture/réouverture à mi-cycle et un changement du mode accents.
+  if(i===Math.floor(expected/2))engine=DefiMoteur.init(LEXIQUE,TIRAGES,NIVEAUX,storage);
+  const d=engine.draw(n,[4],i%2===0,1),key=sig(d.letters);
+  assert.ok(d.solutions.size>0);assert.ok(pool.has(key));assert.ok(!seen.has(key),'Tirage répété : '+key);
+  assert.equal(d.poolSize,expected);seen.add(key);last=key;
+ }
+ assert.deepEqual(seen,pool);
+ const next=engine.draw(n,[4],false,1);assert.notEqual(sig(next.letters),last);
+ // Vérification indépendante contre une résolution complète, pour tous les groupes disponibles.
+ const brute=new Set([...new Set(LEXIQUE.map(sig).filter(s=>s.length===n))].filter(s=>engine.solve(s,[4],false,1).size));
+ assert.deepEqual(pool,brute);
+ console.log('Niveau 1 :',n,'lettres, mots de 4 lettres :',seen.size,'tirages uniques, cycle et reprise vérifiés.');
+}

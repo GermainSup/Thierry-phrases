@@ -1,4 +1,4 @@
-# Le défi des lettres — V1.3 (essai)
+# Le défi des lettres — V1.4 (essai)
 
 Module HTML, CSS et JavaScript pour le portail éducatif de Thierry.
 Aucun serveur, compte, abonnement ni API n'est requis pour jouer après téléchargement. Les définitions facultatives utilisent le Wiktionnaire français via Internet.
@@ -21,7 +21,8 @@ Le lexique est distribué avec le jeu.
 9. L'objectif (total et par longueur) est calculé avant le départ pour le tirage réservé. En mode automatique, Autre tirage crée un nouvel objectif sans révéler les lettres.
 
 10. Au niveau 1, avec PARTE, 5 mots ciblés sont disponibles. Un mot du lexique complet respectant les règles, comme râpe, qui est hors de ce niveau, est reconnu comme bonus. Le bonus est affiché séparément, sans affecter le pourcentage. Après 100 % du niveau, il est possible de continuer jusqu'à la fin du temps ou de trouver tous les mots du lexique complet.
-11. Le bouton Retour au portail est désactivé tant que le paramètre `integrated` de la fiche du module dans version.json n'est pas vrai. Il sera activé lors de l'intégration au portail éducatif.
+11. Le tirage automatique utilise les ensembles distincts du lexique complet qui donnent au moins un mot admissible au niveau et aux longueurs choisis. Chaque ensemble est proposé une seule fois par cycle, dans un ordre aléatoire. Le nombre d’ensembles disponibles s’affiche; la réserve est mémorisée par navigateur si le stockage local est disponible. Les tirages réservés (y compris Autre tirage) sont comptés dans le cycle. Certaines longueurs cochées peuvent n’avoir aucun mot ciblé pour un tirage donné.
+12. Le bouton Retour au portail est désactivé tant que le paramètre `integrated` de la fiche du module dans version.json n'est pas vrai. Il sera activé lors de l'intégration au portail éducatif.
 
 ## Hébergement
 Le dossier `defi-lettres/` doit être conservé tel quel à la racine du portail.

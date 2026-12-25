@@ -1,11 +1,11 @@
-/* Moteur du défi des lettres, V1.3. */
+/* Moteur du défi des lettres, V1.4. */
 (function(root){
 'use strict';
 const fold=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae');
 const signature=w=>[...fold(w)].sort().join('');
 const clean=w=>w.trim().toLowerCase().normalize('NFC');
 const compare=(a,b)=>a.localeCompare(b,'fr',{sensitivity:'variant'});
-function init(words,seeds,difficulty){
+function init(words,seeds,difficulty,drawStorage={}){
  const index=new Map(), exact=new Set(words), normalized=new Map(), minLevel=new Map();
  if(!difficulty||typeof difficulty.minimum!=='string'||difficulty.minimum.length!==words.length)throw Error('Le classement des niveaux est manquant ou incompatible.');
  words.forEach((w,i)=>minLevel.set(w,Number(difficulty.minimum[i])));
@@ -21,19 +21,62 @@ function init(words,seeds,difficulty){
   for(const v of found.values())v.sort(compare);
   return found;
  }
- function draw(n,lengths,strict,level=5){
-  let best=null,bestScore=-1;const all=seeds[String(n)], filtered=all.filter(w=>minLevel.get(w)<=level), pool=filtered.length?filtered:all;
-  for(let i=0;i<100;i++){
-   const w=pool[Math.floor(Math.random()*pool.length)], a=[...w];
-   for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}
-   const letters=a.join(''), solutions=solve(letters,lengths,strict,level);
-   const counts=lengths.map(len=>[...solutions.keys()].filter(x=>fold(x).length===len).length);
-   const score=counts.filter(x=>x>0).length*1000+Math.min(40,solutions.size);
-   if(score>bestScore){bestScore=score;best={letters,solutions};}
-   if(counts.every(c=>c>=2)&&solutions.size>=Math.max(5,lengths.length*3))break;
+ // Chaque combinaison de lettres du lexique complet apparaît une seule fois.
+ // Le niveau impose seulement l'existence d'au moins un mot ciblé.
+ const minimumBySignature=new Map(), availability=new Map(), signaturesByLength=new Map();
+ for(const [key,variants] of index){
+  minimumBySignature.set(key,Math.min(...variants.map(w=>minLevel.get(w))));
+  if(!signaturesByLength.has(key.length))signaturesByLength.set(key.length,[]);
+  signaturesByLength.get(key.length).push(key);
+ }
+ // Les signatures sont déjà triées : supprimer une lettre conserve cet ordre.
+ // Mémoïser la difficulté minimale par longueur de mot évite de résoudre
+ // toutes les combinaisons à chaque changement de paramètres.
+ function minima(key){
+  if(availability.has(key))return availability.get(key);
+  const levels=new Uint8Array(key.length+1).fill(6);
+  levels[key.length]=minimumBySignature.get(key)||6;
+  if(key.length>2)for(let i=0;i<key.length;i++){
+   if(i&&key[i]===key[i-1])continue;
+   const sub=minima(key.slice(0,i)+key.slice(i+1));
+   for(let len=2;len<key.length;len++)if(sub[len]<levels[len])levels[len]=sub[len];
   }
-  if(!best?.solutions.size){for(const w of pool){const solutions=solve(w,lengths,strict,level);if(solutions.size)return {letters:w,solutions};}}
-  return best;
+  availability.set(key,levels);return levels;
+ }
+ const pools=new Map(), cycles=new Map();
+ function poolKey(n,lengths,level){return [n,[...new Set(lengths)].sort((a,b)=>a-b).join(','),level].join('|');}
+ function drawPool(n,lengths,level=5){
+  const key=poolKey(n,lengths,level);
+  if(!pools.has(key))pools.set(key,(signaturesByLength.get(n)||[]).filter(s=>lengths.some(len=>minima(s)[len]<=level)));
+  return pools.get(key);
+ }
+ function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+ }
+ function draw(n,lengths,strict,level=5){
+  const pool=drawPool(n,lengths,level), key=poolKey(n,lengths,level);
+  if(!pool.length)return null;
+  let state=cycles.get(key);
+  if(!state){
+   let saved=[];try{saved=drawStorage.load?.(key)||[];}catch(e){}
+   const allowed=new Set(pool), used=Array.isArray(saved)?[...new Set(saved.filter(s=>allowed.has(s)))]:[];
+   const usedSet=new Set(used);
+   state={used,remaining:shuffle(pool.filter(s=>!usedSet.has(s)))};
+   cycles.set(key,state);
+  }
+  if(!state.remaining.length){
+   const last=state.used.at(-1);
+   state.used=[];state.remaining=shuffle([...pool]);
+   // Éviter deux tirages identiques de part et d'autre d'une fin de cycle.
+   const i=state.remaining.length-1;
+   if(i>0&&state.remaining[i]===last)[state.remaining[i],state.remaining[0]]=[state.remaining[0],state.remaining[i]];
+  }
+  const selected=state.remaining.pop();
+  state.used.push(selected);
+  try{drawStorage.save?.(key,state.used);}catch(e){}
+  const letters=shuffle([...selected]).join('');
+  return {letters,solutions:solve(letters,lengths,strict,level),poolSize:pool.length};
  }
  function validate(raw,letters,lengths,strict,solutions,accepted,bonuses=new Map(),fullSolutions=solutions){
   const w=clean(raw);if(!w)return {type:'empty',message:'Inscris un mot.'};
@@ -53,7 +96,7 @@ function init(words,seeds,difficulty){
   const word=preferred.includes(w)||w!==n&&all.includes(w)?w:preferred[0];
   return {type:target?'valid':'bonus',key:k,word,variants:target?[...new Set([...target,word])]:all};
  }
- return {solve,draw,validate,exact,normalized,minLevel};
+ return {solve,draw,drawPool,validate,exact,normalized,minLevel};
 }
 root.DefiMoteur={fold,signature,clean,compare,init};
 })(typeof window!=='undefined'?window:globalThis);
