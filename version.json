@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-25",
   "pages": {
     "index.html": {
       "version": "V3.15",
@@ -52,6 +52,10 @@
     "noms-grammaire.html": {
       "version": "V18.7-intégré",
       "build": "20261208-06"
+    },
+    "defi-lettres/defi-lettres.html": {
+      "version": "V1.1",
+      "build": "20261225-02"
     }
   }
 }

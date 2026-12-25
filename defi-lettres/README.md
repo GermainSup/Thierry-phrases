@@ -1,7 +1,7 @@
-# Le défi des lettres — V1.0 (essai)
+# Le défi des lettres — V1.1 (essai)
 
 Module HTML, CSS et JavaScript pour le portail éducatif de Thierry.
-Aucun serveur, compte, abonnement ni API n'est requis après téléchargement.
+Aucun serveur, compte, abonnement ni API n'est requis pour jouer après téléchargement. Les définitions facultatives utilisent le Wiktionnaire français via Internet.
 Le lexique est distribué avec le jeu.
 
 ## Essai sous Windows
@@ -14,6 +14,8 @@ Le lexique est distribué avec le jeu.
    graphies strictes), donc 24,3 % en mode facultatif.
 5. Ouvrir le Rappel des règles pendant une partie : le chronomètre se met en
    pause. Fermer le rappel pour reprendre.
+6. Cliquer sur un mot réussi ou manqué : la définition française est consultée dans une fenêtre, avec les variantes accentuées et le lien source. La consultation met le chronomètre en pause et ne modifie pas le score.
+7. Revenir aux paramètres depuis la partie ou les résultats. Une partie en cours est abandonnée seulement après confirmation, sans enregistrer de nouveau résultat.
 
 ## Hébergement
 Le dossier `defi-lettres/` doit être conservé tel quel à la racine du portail.
