@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');
+const {chromium,devices}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
@@ -74,10 +74,46 @@ const fs=require('node:fs');
  assert.equal(await page.locator('#history tbody tr').count(),3);
  await page.setViewportSize({width:768,height:1024});await page.screenshot({path:'/tmp/defi-ipad.png',fullPage:true});
  assert.deepEqual(errors,[]);
+ // Un cycle de tirages reste distinct même en revenant aux paramètres et en rechargeant la page.
+ for(const device of ['iPhone 13 Mini','iPad (gen 7)','iPad (gen 7) landscape']){
+  const context=await browser.newContext({...devices[device]});
+  const mobile=await context.newPage(),mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
+  const url='file://'+path.resolve(__dirname,'defi-lettres.html');
+  await mobile.goto(url);await mobile.waitForFunction(()=>!document.querySelector('#start').disabled);
+  const checkFit=async()=>assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),device+' : débordement horizontal');
+  const configure=async()=>{
+   await mobile.locator('input[name=letters][value="4"]').check();
+   await mobile.locator('input[name=length][value="2"]').uncheck();
+   await mobile.locator('input[name=length][value="3"]').uncheck();
+   await mobile.locator('input[name=level][value="1"]').check();
+   assert.match(await mobile.locator('#targetHelp').innerText(),/200 ensembles possibles/);
+  };
+  await configure();await checkFit();
+  await mobile.screenshot({path:'/tmp/defi-v14-'+device.replace(/[^a-z0-9]+/gi,'-')+'-parametres.png',fullPage:true});
+  const seen=new Set();
+  for(let i=0;i<5;i++){
+   if(i===3){await mobile.reload();await mobile.waitForFunction(()=>!document.querySelector('#start').disabled);await configure();}
+   const target=parseInt(await mobile.locator('#targetCount').innerText());
+   await mobile.locator('#start').tap();await checkFit();
+   const letters=(await mobile.locator('#tiles').innerText()).replace(/\s/g,'').split('').sort().join('');
+   assert.ok(!seen.has(letters));seen.add(letters);
+   assert.equal(Number((await mobile.locator('#score').innerText()).split(' / ')[1]),target);
+   await mobile.locator('#tiles .tile').first().tap();assert.equal((await mobile.locator('#entry').inputValue()).length,1);
+   const answer=await mobile.evaluate(()=>{const m=DefiMoteur.init(LEXIQUE,TIRAGES,NIVEAUX),letters=[...document.querySelectorAll('.tile')].map(t=>t.textContent.toLowerCase()).join('');return [...m.solve(letters,[4],false,1).values()][0][0];});
+   await mobile.locator('#entry').fill(answer);await mobile.getByRole('button',{name:'Vérifier',exact:true}).tap();
+   assert.ok((await mobile.locator('#score').innerText()).startsWith('1 /'));
+   if(i===0)await mobile.screenshot({path:'/tmp/defi-v14-'+device.replace(/[^a-z0-9]+/gi,'-')+'-jeu.png',fullPage:true});
+   if(await mobile.locator('#finish').isVisible())await mobile.locator('#finish').tap();
+   await mobile.locator('#settings').tap();await checkFit();
+  }
+  await mobile.locator('#rulesBtn').tap();assert.ok(await mobile.locator('#rules').isVisible());await mobile.locator('#closeRules').tap();
+  assert.deepEqual(mobileErrors,[]);await context.close();console.log('Tests tactiles et format écran :',device,'réussis.');
+ }
+
  const integration=await browser.newPage();
  await integration.route('https://portail-test.invalid/**',async route=>{
   const url=new URL(route.request().url());
-  if(url.pathname==='/version.json')return route.fulfill({json:{pages:{'defi-lettres/defi-lettres.html':{build:'20261225-04',integrated:true}}}});
+  if(url.pathname==='/version.json')return route.fulfill({json:{pages:{'defi-lettres/defi-lettres.html':{build:'20261225-05',integrated:true}}}});
   if(url.pathname==='/index.html')return route.fulfill({contentType:'text/html',body:'<h1>Portail test</h1>'});
   const name=url.pathname.split('/').pop();
   const file=path.resolve(__dirname,name);

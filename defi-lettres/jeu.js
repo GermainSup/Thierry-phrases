@@ -4,6 +4,8 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
 const {fold,compare,init}=window.DefiMoteur;
 const storageKey='thierry.defi-lettres.v1.history';
+const drawStorageKey='thierry.defi-lettres.v1.4.tirages.';
+const drawStorage={load:key=>JSON.parse(localStorage.getItem(drawStorageKey+key)||'[]'),save:(key,used)=>localStorage.setItem(drawStorageKey+key,JSON.stringify(used))};
 let engine=null, history=[], game=null, timer=null, preview=null;
 const levelNames=['','Débutant','Courant','Intermédiaire','Avancé','Complet'];
 const formatNumber=n=>n.toLocaleString('fr-CA');
@@ -74,7 +76,7 @@ function refreshPreview(force=false){
   const result=preview.result,total=result?.solutions.size||0;
   $('targetCount').textContent=total+' mot'+(total===1?'':'s')+' à trouver';
   $('targetBreakdown').textContent=cfg.lengths.map(n=>n+' lettres : '+[...(result?.solutions.keys()||[])].filter(k=>fold(k).length===n).length).join(' · ');
-  $('targetHelp').textContent=total?(cfg.manual?'Objectif exact pour ce tirage manuel.':'Tirage réservé : les lettres seront révélées au départ.'):(cfg.manual?'Aucun mot à ce niveau. Modifie les lettres, les longueurs ou le niveau.':'Aucun mot à ce niveau. Essaie un autre tirage ou un autre niveau.');
+  $('targetHelp').textContent=total?(cfg.manual?'Objectif exact pour ce tirage manuel.':'Tirage réservé : lettres révélées au départ. '+formatNumber(result.poolSize)+' ensembles possibles, sans répétition par cycle.'):(cfg.manual?'Aucun mot à ce niveau. Modifie les lettres, les longueurs ou le niveau.':'Aucun mot à ce niveau. Essaie un autre tirage ou un autre niveau.');
   $('start').disabled=!total;return total?result:null;
  }catch(e){preview=null;$('targetCount').textContent='Objectif à déterminer';$('targetBreakdown').textContent='';$('targetHelp').textContent=e.message;$('start').disabled=true;return null;}
 }
@@ -240,6 +242,6 @@ $('rules').addEventListener('close',()=>{if(game&&!game.done&&game.pauseStart){g
 $('back').addEventListener('click',()=>{if($('back').disabled)return;if(game&&!game.done&&!confirm('Quitter la partie en cours ? Elle ne sera pas enregistrée.'))return;location.href='../index.html';});
 try{
  if(!Array.isArray(window.LEXIQUE)||!window.LEXIQUE.length||!window.TIRAGES)throw Error('Le fichier lexique.js est manquant.');
- engine=init(window.LEXIQUE,window.TIRAGES,window.NIVEAUX);$('dictionaryCount').textContent=window.LEXIQUE.length.toLocaleString('fr-CA');refreshPreview();
+ engine=init(window.LEXIQUE,window.TIRAGES,window.NIVEAUX,drawStorage);$('dictionaryCount').textContent=window.LEXIQUE.length.toLocaleString('fr-CA');refreshPreview();
 }catch(e){showMessage('setupMessage','Impossible de charger le dictionnaire : '+e.message,'err');}
 })();
