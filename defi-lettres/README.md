@@ -1,0 +1,38 @@
+# Le défi des lettres — V1.0 (essai)
+
+Module HTML, CSS et JavaScript pour le portail éducatif de Thierry.
+Aucun serveur, compte, abonnement ni API n'est requis après téléchargement.
+Le lexique est distribué avec le jeu.
+
+## Essai sous Windows
+1. Extraire **tout** le fichier ZIP dans un dossier.
+2. Ouvrir `index.html` dans Edge ou Chrome, puis choisir le jeu.
+3. Pour reproduire la première manche : régler 5 lettres, cocher 2, 3, 4 et 5,
+   choisir 3 minutes, tirage manuel PARTE et accents facultatifs.
+4. Fournir part, pare, tare, par, râpe, art, prêt, rapt, raté.
+   Les neuf sont valides. Le moteur calcule 37 combinaisons possibles (44
+   graphies strictes), donc 24,3 % en mode facultatif.
+5. Ouvrir le Rappel des règles pendant une partie : le chronomètre se met en
+   pause. Fermer le rappel pour reprendre.
+
+## Hébergement
+Le dossier `defi-lettres/` doit être conservé tel quel à la racine du portail.
+Le lien du portail cible `defi-lettres/defi-lettres.html`. Les modifications du
+portail (index.html et version.json) sont préparées à part sur une branche d'essai.
+Les données d'historique sont stockées uniquement dans le navigateur (localStorage),
+si ce dernier le permet. Elles peuvent être effacées depuis les paramètres.
+
+## Dictionnaire
+Grammalecte 7.7, © Olivier R. / Dicollecte, MPL-2.0. Voir LICENCE-LEXIQUE.txt
+et MPL-2.0.txt. Le lexique représente un extrait de 64 366 formes graphiques
+de 2 à 7 lettres (ligatures comptées comme deux), filtrées pour les règles du jeu.
+Plusieurs mots rares, techniques, anciens, familiers et régionaux sont possibles.
+La couverture québécoise n'est pas garantie exhaustive. Le score est calculé
+sur cet extrait, et non sur la totalité de la langue française.
+Les mots à suffixe interrogatif obligatoire et les abréviations typographiques
+sont exclus. Les abréviations lexicalisées sont conservées.
+
+## Tests
+`node test-moteur.cjs` vérifie le tirage PARTE, les accents, doublons,
+longueurs, répétitions de lettres, ligature et tirages automatiques.
+`test-ui.cjs` est le scénario d'essai du navigateur (Playwright + Chromium).
