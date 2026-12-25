@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-25",
   "pages": {
     "index.html": {
-      "version": "V3.15",
-      "build": "20261208-07"
+      "version": "V3.16",
+      "build": "20261225-01"
     },
     "noms.html": {
       "version": "Redirection vers Grammaire V2.0",
@@ -52,6 +52,10 @@
     "noms-grammaire.html": {
       "version": "V18.7-intégré",
       "build": "20261208-06"
+    },
+    "defi-lettres/defi-lettres.html": {
+      "version": "V1.0",
+      "build": "20261225-01"
     }
   }
 }
