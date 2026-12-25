@@ -16,8 +16,19 @@ const fs=require('node:fs');
  await page.goto('file://'+path.resolve(__dirname,'defi-lettres.html'));
  await page.waitForFunction(()=>!document.querySelector('#start').disabled); assert.ok(await page.locator('#start').isEnabled());
  await page.screenshot({path:'/tmp/defi-config.png',fullPage:true});
+ const autoTarget=parseInt(await page.locator('#targetCount').innerText());assert.ok(autoTarget>0);
+ await page.locator('#start').click();assert.equal(Number((await page.locator('#score').innerText()).split(' / ')[1]),autoTarget);
+ page.once('dialog',async d=>await d.accept());await page.locator('#returnSettings').click();
  await page.locator('input[name=draw][value=manual]').check();await page.locator('#manual').fill('PARTE');
  await page.locator('input[name=length][value="5"]').check();
+ let last=0;
+ for(let level=1;level<=5;level++){await page.locator('input[name=level][value="'+level+'"]').check();const n=parseInt(await page.locator('#targetCount').innerText());assert.ok(n>=last);last=n;}
+ assert.equal(last,37);assert.ok((await page.locator('#targetBreakdown').innerText()).includes('5 lettres : 6'));
+ await page.locator('input[name=level][value="1"]').check();const easy=parseInt(await page.locator('#targetCount').innerText());assert.ok(easy<37);
+ await page.locator('#start').click();assert.equal(Number((await page.locator('#score').innerText()).split(' / ')[1]),easy);
+ await page.locator('#entry').fill('réât');await page.locator('#entry').press('Enter');assert.ok((await page.locator('#feedback').innerText()).includes('niveau choisi'));
+ page.once('dialog',async d=>await d.accept());await page.locator('#returnSettings').click();
+ await page.locator('input[name=level][value="5"]').check();assert.equal(parseInt(await page.locator('#targetCount').innerText()),37);
  await page.locator('#start').click(); assert.equal((await page.locator('#tiles').innerText()).replace(/\s/g,''),'PARTE');
  for(const word of ['part','pare','tare','par','râpe','art','prêt','rapt','raté']){
   await page.locator('#entry').fill(word);await page.locator('#entry').press('Enter');assert.ok((await page.locator('#feedback').innerText()).includes('Bravo'));
@@ -52,5 +63,5 @@ const fs=require('node:fs');
  await page.locator('#start').click();await page.locator('#finish').click();await page.locator('#settings').click();
  assert.equal(await page.locator('#history tbody tr').count(),2);
  await page.setViewportSize({width:768,height:1024});await page.screenshot({path:'/tmp/defi-ipad.png',fullPage:true});
- assert.deepEqual(errors,[]);await browser.close();console.log('Tests navigateur : réussite (configuration, saisie, erreurs, doublons, indices, rappel et pause, résultats, historique, longueur, retour aux paramètres, définitions, variantes, pause et secours réseau).');
+ assert.deepEqual(errors,[]);await browser.close();console.log('Tests navigateur : réussite (configuration, saisie, erreurs, doublons, indices, rappel et pause, résultats, historique, longueur, retour aux paramètres, définitions, variantes, pause et secours réseau, difficulté, objectif réservé et décompte par longueur).');
 })().catch(e=>{console.error(e);process.exit(1);});

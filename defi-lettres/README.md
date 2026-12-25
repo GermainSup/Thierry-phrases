@@ -1,4 +1,4 @@
-# Le défi des lettres — V1.1 (essai)
+# Le défi des lettres — V1.2 (essai)
 
 Module HTML, CSS et JavaScript pour le portail éducatif de Thierry.
 Aucun serveur, compte, abonnement ni API n'est requis pour jouer après téléchargement. Les définitions facultatives utilisent le Wiktionnaire français via Internet.
@@ -8,7 +8,7 @@ Le lexique est distribué avec le jeu.
 1. Extraire **tout** le fichier ZIP dans un dossier.
 2. Ouvrir `index.html` dans Edge ou Chrome, puis choisir le jeu.
 3. Pour reproduire la première manche : régler 5 lettres, cocher 2, 3, 4 et 5,
-   choisir 3 minutes, tirage manuel PARTE et accents facultatifs.
+   choisir 3 minutes, tirage manuel PARTE, niveau 5 et accents facultatifs.
 4. Fournir part, pare, tare, par, râpe, art, prêt, rapt, raté.
    Les neuf sont valides. Le moteur calcule 37 combinaisons possibles (44
    graphies strictes), donc 24,3 % en mode facultatif.
@@ -16,6 +16,9 @@ Le lexique est distribué avec le jeu.
    pause. Fermer le rappel pour reprendre.
 6. Cliquer sur un mot réussi ou manqué : la définition française est consultée dans une fenêtre, avec les variantes accentuées et le lien source. La consultation met le chronomètre en pause et ne modifie pas le score.
 7. Revenir aux paramètres depuis la partie ou les résultats. Une partie en cours est abandonnée seulement après confirmation, sans enregistrer de nouveau résultat.
+
+8. Choisir un niveau de difficulté : 500 / 1 500 / 4 000 / 10 000 / 20 902 mots de base, soit 2 151 / 6 253 / 15 693 / 35 292 / 64 366 formes admises. Les niveaux sont cumulatifs et classés selon la fréquence d'usage des lemmes dans Grammalecte (pas une liste scolaire officielle).
+9. L'objectif (total et par longueur) est calculé avant le départ pour le tirage réservé. En mode automatique, Autre tirage crée un nouvel objectif sans révéler les lettres.
 
 ## Hébergement
 Le dossier `defi-lettres/` doit être conservé tel quel à la racine du portail.

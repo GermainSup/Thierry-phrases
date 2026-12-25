@@ -9,3 +9,5 @@ Pour des manches comparables, conserve les mêmes paramètres.
 
 Clique sur un mot réussi ou manqué pour consulter sa définition (Internet nécessaire).
 Utilise Retour aux paramètres pour modifier les options sans quitter le jeu.
+
+Choisis un niveau de 1 à 5 ; le niveau 5 reprend tout le lexique. Le nombre de mots ciblés s’affiche avant le départ, pour chaque longueur sélectionnée.
