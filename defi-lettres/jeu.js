@@ -55,13 +55,13 @@ function saveHistory(r){history.unshift(r);history=history.slice(0,200);try{loca
 $('clearHistory').addEventListener('click',()=>{if(confirm('Effacer toutes les parties enregistrées sur cet appareil ?')){history=[];try{localStorage.removeItem(storageKey);}catch(e){localAvailable=false;}historyRender();}});
 historyRender();
 function config(){
- const n=Number(selected('letters')), lengths=[...document.querySelectorAll('input[name=length]:checked')].map(i=>Number(i.value)),duration=Number(selected('duration')),strict=selected('accents')==='strict',manual=selected('draw')==='manual',hints=$('hints').checked,level=Number(selected('level'));
+ const n=Number(selected('letters')), lengths=[...document.querySelectorAll('input[name=length]:checked')].map(i=>Number(i.value)),duration=Number(selected('duration')),strict=selected('accents')==='strict',manual=selected('draw')==='manual',level=Number(selected('level'));
  if(![5,6,7].includes(n))throw Error('Sélectionne 5, 6 ou 7 lettres proposées.');
  if(!availableLevels.includes(level))throw Error('Sélectionne un niveau de difficulté de 2 à 5.');
  if(!lengths.length)throw Error('Sélectionne au moins une longueur de mot.');
  const letters=fold($('manual').value.replace(/\s/g,''));
  if(manual&&(!/^[a-z]+$/.test(letters)||letters.length!==n))throw Error('Inscris exactement '+n+' lettres (les espaces sont facultatifs).');
- return {n,lengths,duration,strict,manual,hints,letters,level};
+ return {n,lengths,duration,strict,manual,letters,level};
 }
 function configKey(cfg){return JSON.stringify([cfg.n,cfg.lengths,cfg.strict,cfg.level,cfg.manual,cfg.manual?cfg.letters:'']);}
 function refreshPreview(force=false){
@@ -92,10 +92,10 @@ function start(fresh=false){
  try{
   const cfg=config(),result=refreshPreview(fresh===true);
   if(!result||result.solutions.size<2)throw Error('Il faut au moins deux mots du niveau pour commencer. Modifie les paramètres du tirage.');
-  clearInterval(timer);game={...cfg,...result,fullSolutions:cfg.level===5?result.solutions:engine.solve(result.letters,cfg.lengths,cfg.strict,5),accepted:new Map(),bonuses:new Map(),rejected:[],errors:0,duplicates:0,hintsUsed:0,hintKeys:new Set(),started:Date.now(),paused:0,pauseStart:0,done:false};
+  clearInterval(timer);game={...cfg,...result,fullSolutions:cfg.level===5?result.solutions:engine.solve(result.letters,cfg.lengths,cfg.strict,5),accepted:new Map(),bonuses:new Map(),rejected:[],errors:0,duplicates:0,started:Date.now(),paused:0,pauseStart:0,done:false};
   $('setup').hidden=true;$('game').hidden=false;$('entryArea').hidden=false;$('resultActions').hidden=true;$('banner').hidden=true;$('missedSection').hidden=true;
   $('tiles').replaceChildren();for(const c of game.letters){const tile=el('button','tile',c.toUpperCase());tile.type='button';tile.setAttribute('aria-label','Ajouter '+c.toUpperCase());tile.addEventListener('click',()=>{if(game.done)return;$('entry').value+=c;$('entry').focus();});$('tiles').append(tile);}
-  $('hintBtn').hidden=!game.hints;$('hintBtn').disabled=false;$('hintText').textContent='';$('entry').value='';showMessage('feedback','');$('configSummary').textContent='Niveau '+game.level+' — '+levelNames[game.level]+' · '+game.n+' lettres proposées · mots de '+game.lengths.join(', ')+' lettres · '+(game.duration?game.duration/60+' min':'sans limite')+' · accents '+(game.strict?'obligatoires':'facultatifs')+'.';
+  $('entry').value='';showMessage('feedback','');$('configSummary').textContent='Niveau '+game.level+' — '+levelNames[game.level]+' · '+game.n+' lettres proposées · mots de '+game.lengths.join(', ')+' lettres · '+(game.duration?game.duration/60+' min':'sans limite')+' · accents '+(game.strict?'obligatoires':'facultatifs')+'.';
   render();tick();timer=setInterval(tick,150);$('entry').focus();window.scrollTo(0,0);
  }catch(e){$('setup').hidden=false;$('game').hidden=true;showMessage('setupMessage',e.message,'err');}
 }
@@ -122,7 +122,6 @@ function render(){
  $('score').textContent=a+' / '+total;$('pct').textContent=displayPct(percent(a,total));$('errors').textContent=game.errors;$('bonusCount').textContent=game.bonuses.size;
  groupRender('accepted',[...game.accepted]);
  $('bonusSection').hidden=!game.bonuses.size;groupRender('bonusWords',[...game.bonuses]);
- $('hintBtn').disabled=a===total;
  const node=$('progress');node.replaceChildren();
  for(const n of game.lengths){
   const max=[...game.solutions.keys()].filter(k=>fold(k).length===n).length, done=[...game.accepted.keys()].filter(k=>fold(k).length===n).length;
@@ -142,7 +141,7 @@ function add(e){
   map.set(result.key,result.word);
   const reached=game.accepted.size===game.solutions.size;
   showMessage('feedback',(isBonus?'⭐ Bravo ! Mot bonus : ':'Bravo ! ')+(result.corrected?'Graphie du lexique : ':'')+result.word+(result.variants.length>1&&!game.strict?' ('+result.variants.join(' / ')+')':'')+' ✓'+(reached&&game.fullSolutions.size>game.accepted.size+game.bonuses.size?' · Objectif atteint ! Continue pour les bonus ou termine.':''),isBonus?'bonus':'ok');
-  $('entry').value='';$('hintText').textContent='';render();
+  $('entry').value='';render();
   if(game.accepted.size+game.bonuses.size===game.fullSolutions.size){finish('Tous les mots trouvés !');return;}
  }else if(result.type==='duplicate'){game.duplicates++;showMessage('feedback',result.message,'err');}
  else if(result.type==='error'){game.errors++;game.rejected.push({word:raw.trim(),message:result.message});showMessage('feedback',result.message,'err');render();}
@@ -156,20 +155,14 @@ function finish(title){
  $('entryArea').hidden=true;$('resultActions').hidden=false;$('banner').hidden=false;$('missedSection').hidden=false;
  $('resultTitle').textContent=title;
  const count=game.accepted.size,total=game.solutions.size;
- $('resultDetails').textContent=count+' sur '+total+' mots · '+displayPct(percent(count,total))+' de réussite · '+game.bonuses.size+' mot(s) bonus · '+game.errors+' erreur(s) · '+game.duplicates+' doublon(s) · '+game.hintsUsed+' indice(s) · '+timeFormat(elapsed)+' utilisé.';
+ $('resultDetails').textContent=count+' sur '+total+' mots · '+displayPct(percent(count,total))+' de réussite · '+game.bonuses.size+' mot(s) bonus · '+game.errors+' erreur(s) · '+game.duplicates+' doublon(s) · '+timeFormat(elapsed)+' utilisé.';
  groupRender('missed',[...game.solutions].filter(([k])=>!game.accepted.has(k)),true);render();
  document.querySelectorAll('.tile').forEach(t=>t.disabled=true);
- saveHistory({date:new Date().toISOString(),letters:game.letters,score:count,total,bonus:game.bonuses.size,pct:percent(count,total),used:elapsed,errors:game.errors,duplicates:game.duplicates,hints:game.hintsUsed,settings:{n:game.n,lengths:game.lengths,duration:game.duration,strict:game.strict,level:game.level}});
+ saveHistory({date:new Date().toISOString(),letters:game.letters,score:count,total,bonus:game.bonuses.size,pct:percent(count,total),used:elapsed,errors:game.errors,duplicates:game.duplicates,settings:{n:game.n,lengths:game.lengths,duration:game.duration,strict:game.strict,level:game.level}});
  $('again').focus();
 }
 $('wordForm').addEventListener('submit',add);
 $('finish').addEventListener('click',()=>finish('Partie terminée'));
-$('hintBtn').addEventListener('click',()=>{
- if(!game||game.done||!game.hints)return;if(remainingMs()<=0){finish('Temps écoulé');return;}
- let list=[...game.solutions.keys()].filter(k=>!game.accepted.has(k)&&!game.hintKeys.has(k));
- if(!list.length)list=[...game.solutions.keys()].filter(k=>!game.accepted.has(k));if(!list.length)return;
- const k=list[Math.floor(Math.random()*list.length)],w=fold(k);game.hintKeys.add(k);game.hintsUsed++;$('hintText').textContent='Indice : un mot de '+w.length+' lettres commence par '+w[0].toUpperCase()+'.';$('entry').focus();
-});
 function showSettings(){
  if(game&&!game.done&&!confirm('Revenir aux paramètres ? La partie en cours sera abandonnée sans être enregistrée.'))return;
  clearInterval(timer);timer=null;game=null;
