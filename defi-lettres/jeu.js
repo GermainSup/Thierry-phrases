@@ -4,10 +4,12 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
 const {fold,compare,init}=window.DefiMoteur;
 const storageKey='thierry.defi-lettres.v1.history';
-const drawStorageKey='thierry.defi-lettres.v1.6.tirages.';
-const drawStorage={load:key=>JSON.parse(localStorage.getItem(drawStorageKey+key)||localStorage.getItem('thierry.defi-lettres.v1.4.tirages.'+key.split('|').slice(0,3).join('|'))||'[]'),save:(key,used)=>localStorage.setItem(drawStorageKey+key,JSON.stringify(used))};
+const drawStorageKey='thierry.defi-lettres.v1.8.tirages.';
+const grading='primaire-2019-v1';
+const drawStorage={load:key=>JSON.parse(localStorage.getItem(drawStorageKey+key)||'[]'),save:(key,used)=>localStorage.setItem(drawStorageKey+key,JSON.stringify(used))};
 let engine=null, history=[], game=null, timer=null, preview=null;
-const levelNames=['','Ancien niveau','Courant','Intermédiaire','Avancé','Complet'];
+const levelNames=['','Ancien niveau','Primaire','Courant','Avancé','Complet'];
+const levelDescriptions={2:'Vocabulaire du primaire québécois et formes usuelles.',3:'Vocabulaire du français général : mots et formes fréquents.',4:'Vocabulaire enrichi, formes moins fréquentes.',5:'Lexique complet, y compris les mots rares et spécialisés.'};
 const availableLevels=[2,3,4,5];
 const formatNumber=n=>n.toLocaleString('fr-CA');
 let localAvailable=true;
@@ -45,11 +47,11 @@ function historyRender(){
  const box=$('history');box.replaceChildren();$('clearHistory').disabled=!history.length;
  if(!history.length){box.append(el('p','empty',localAvailable?'Aucune partie enregistrée.':'Le navigateur ne permet pas l’enregistrement local.'));$('record').textContent='';return;}
  const t=el('table'), head=el('tr');['Date','Lettres','Niv.','Durée','Mots','Bonus','Réussite'].forEach(x=>head.append(el('th','',x)));const h=el('thead');h.append(head);t.append(h);const b=el('tbody');
- for(const r of history.slice(0,20)){const tr=el('tr');[new Date(r.date).toLocaleDateString('fr-CA'),r.letters.toUpperCase(),(r.settings?.level===1?'1 (ancien)':r.settings?.level||5),timeFormat(r.used),r.score+'/'+r.total,r.bonus||0,displayPct(r.pct)].forEach(s=>tr.append(el('td','',s)));b.append(tr);}
+ for(const r of history.slice(0,20)){const tr=el('tr');[new Date(r.date).toLocaleDateString('fr-CA'),r.letters.toUpperCase(),(String(r.settings?.level||5)+(r.grading!==grading?' (ancien)':'')),timeFormat(r.used),r.score+'/'+r.total,r.bonus||0,displayPct(r.pct)].forEach(s=>tr.append(el('td','',s)));b.append(tr);}
  t.append(b);box.append(t);
- const level=Number(selected('level')||2),same=history.filter(r=>(r.settings?.level||5)===level);
+ const level=Number(selected('level')||2),same=history.filter(r=>r.grading===grading&&(r.settings?.level||5)===level);
  const best=same.reduce((a,b)=>!a||b.pct>a.pct?b:a,null);
- $('record').textContent=(best?'Meilleur au niveau '+level+' : '+displayPct(best.pct)+' ('+best.score+'/'+best.total+' mots). ':'Aucun résultat au niveau '+level+'. ')+history.length+' partie(s) conservée(s).'+(!localAvailable?' Stockage local indisponible.':'');
+ $('record').textContent=(best?'Meilleur au niveau '+level+' : '+displayPct(best.pct)+' ('+best.score+'/'+best.total+' mots). ':'Aucun résultat au niveau '+level+'. ')+history.length+' partie(s) conservée(s).'+(history.some(r=>r.grading!==grading)?' « Ancien » : résultats d’un ancien classement, non comparés au nouveau.':'')+(!localAvailable?' Stockage local indisponible.':'');
 }
 function saveHistory(r){history.unshift(r);history=history.slice(0,200);try{localStorage.setItem(storageKey,JSON.stringify(history));}catch(e){localAvailable=false;}historyRender();}
 $('clearHistory').addEventListener('click',()=>{if(confirm('Effacer toutes les parties enregistrées sur cet appareil ?')){history=[];try{localStorage.removeItem(storageKey);}catch(e){localAvailable=false;}historyRender();}});
@@ -67,7 +69,7 @@ function configKey(cfg){return JSON.stringify([cfg.n,cfg.lengths,cfg.strict,cfg.
 function refreshPreview(force=false){
  if(!engine)return null;
  const selectedLevel=Number(selected('level')),info=window.NIVEAUX.levels.find(x=>x.level===selectedLevel);
- if(info)$('levelDescription').textContent=formatNumber(info.lemmas)+' mots de base · '+formatNumber(info.forms)+' formes admises (toutes longueurs de 2 à 7).';
+ if(info)$('levelDescription').textContent=formatNumber(info.lemmas)+' mots de base · '+formatNumber(info.forms)+' formes admises (toutes longueurs de 2 à 7). '+levelDescriptions[selectedLevel];
  $('redraw').hidden=selected('draw')==='manual';
  try{
   const cfg=config(),key=configKey(cfg);
@@ -158,7 +160,7 @@ function finish(title){
  $('resultDetails').textContent=count+' sur '+total+' mots · '+displayPct(percent(count,total))+' de réussite · '+game.bonuses.size+' mot(s) bonus · '+game.errors+' erreur(s) · '+game.duplicates+' doublon(s) · '+timeFormat(elapsed)+' utilisé.';
  groupRender('missed',[...game.solutions].filter(([k])=>!game.accepted.has(k)),true);render();
  document.querySelectorAll('.tile').forEach(t=>t.disabled=true);
- saveHistory({date:new Date().toISOString(),letters:game.letters,score:count,total,bonus:game.bonuses.size,pct:percent(count,total),used:elapsed,errors:game.errors,duplicates:game.duplicates,settings:{n:game.n,lengths:game.lengths,duration:game.duration,strict:game.strict,level:game.level}});
+ saveHistory({grading,date:new Date().toISOString(),letters:game.letters,score:count,total,bonus:game.bonuses.size,pct:percent(count,total),used:elapsed,errors:game.errors,duplicates:game.duplicates,settings:{n:game.n,lengths:game.lengths,duration:game.duration,strict:game.strict,level:game.level}});
  $('again').focus();
 }
 $('wordForm').addEventListener('submit',add);

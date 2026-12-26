@@ -18,6 +18,7 @@ const fs=require('node:fs');
  assert.equal(await page.locator('#hints, #hintBtn, #hintText').count(),0);
  assert.deepEqual(await page.locator('input[name=level]').evaluateAll(es=>es.map(e=>e.value)),['2','3','4','5']);assert.equal(await page.locator('#levelRules tr').count(),4);assert.deepEqual(await page.locator('input[name=letters]').evaluateAll(es=>es.map(e=>e.value)),['5','6','7']);
  await page.screenshot({path:'/tmp/defi-config.png',fullPage:true});
+ assert.match(await page.locator('#levelChoices').innerText(),/Primaire/);assert.match(await page.locator('#levelDescription').innerText(),/primaire québécois/);
  const autoTarget=parseInt(await page.locator('#targetCount').innerText());assert.ok(autoTarget>=2);assert.match(await page.locator("#targetReserve").innerText(),/Réserve totale :/);
  await page.locator('#start').click();assert.equal(Number((await page.locator('#score').innerText()).split(' / ')[1]),autoTarget);
  page.once('dialog',async d=>await d.accept());await page.locator('#returnSettings').click();
@@ -34,13 +35,13 @@ const fs=require('node:fs');
  await page.locator('#start').click();assert.equal(Number((await page.locator('#score').innerText()).split(' / ')[1]),easy);
  await page.locator('#entry').fill('réât');await page.locator('#entry').press('Enter');assert.ok((await page.locator('#feedback').innerText()).includes('Mot bonus'));
  assert.equal(await page.locator('#bonusCount').innerText(),'1');
- assert.equal(await page.locator('#score').innerText(),'0 / 11');assert.equal(await page.locator('#errors').innerText(),'0');
+ assert.equal(await page.locator('#score').innerText(),'0 / 12');assert.equal(await page.locator('#errors').innerText(),'0');
  assert.ok(await page.locator('#bonusWords').getByRole('button',{name:'Définition : réât',exact:true}).isVisible());
  await page.locator('#entry').fill('rape');await page.locator('#entry').press('Enter');assert.equal(await page.locator('#bonusCount').innerText(),'2');assert.match(await page.locator('#feedback').innerText(),/Graphie du lexique : râpe/);
  await page.locator('#entry').fill('râpé');await page.locator('#entry').press('Enter');assert.ok((await page.locator('#feedback').innerText()).includes('déjà'));assert.equal(await page.locator('#bonusCount').innerText(),'2');
- for(const w of ['par','ta','art','part','are','pare','et','te','pret','parte','prêta']){await page.locator('#entry').fill(w);await page.locator('#entry').press('Enter');}
- assert.equal(await page.locator('#score').innerText(),'11 / 11');assert.ok(await page.locator('#entryArea').isVisible());assert.equal(await page.locator('#hintBtn').count(),0);
- await page.locator('#entry').fill('rat');await page.locator('#entry').press('Enter');assert.equal(await page.locator('#bonusCount').innerText(),'3');assert.equal(await page.locator('#pct').innerText(),'100 %');
+ for(const w of ['par','ta','art','rat','part','et','te','pâte','tape','pret','rate','taper']){await page.locator('#entry').fill(w);await page.locator('#entry').press('Enter');}
+ assert.equal(await page.locator('#score').innerText(),'12 / 12');assert.ok(await page.locator('#entryArea').isVisible());assert.equal(await page.locator('#hintBtn').count(),0);
+ await page.locator('#entry').fill('are');await page.locator('#entry').press('Enter');assert.equal(await page.locator('#bonusCount').innerText(),'3');assert.equal(await page.locator('#pct').innerText(),'100 %');
  await page.screenshot({path:'/tmp/defi-bonus.png',fullPage:true});await page.locator('#finish').click();
  assert.ok((await page.locator('#resultDetails').innerText()).includes('3 mot(s) bonus'));await page.locator('#settings').click();
  assert.equal(await page.locator('#history tbody tr').count(),1);assert.equal(await page.locator('#history tbody tr td').nth(5).innerText(),'3');
@@ -78,6 +79,8 @@ const fs=require('node:fs');
  assert.equal(await page.locator('input[name=length]:checked').count(),1);
  await page.locator('#start').click();await page.locator('#finish').click();await page.locator('#settings').click();
  assert.equal(await page.locator('#history tbody tr').count(),3);
+ await page.evaluate(()=>{const k='thierry.defi-lettres.v1.history',h=JSON.parse(localStorage.getItem(k));h.push({date:'2026-12-25T12:00:00Z',letters:'parte',score:11,total:11,bonus:0,pct:100,used:10,settings:{level:2}});localStorage.setItem(k,JSON.stringify(h));});
+ await page.reload();await page.waitForFunction(()=>!document.querySelector('#start').disabled);assert.match(await page.locator('#history').innerText(),/2 \(ancien\)/);assert.match(await page.locator('#record').innerText(),/non comparés/);
  await page.setViewportSize({width:768,height:1024});await page.screenshot({path:'/tmp/defi-ipad.png',fullPage:true});
  assert.deepEqual(errors,[]);
  // Un cycle de tirages reste distinct même en revenant aux paramètres et en rechargeant la page.
@@ -92,10 +95,10 @@ const fs=require('node:fs');
    await mobile.locator('input[name=length][value="2"]').uncheck();
    await mobile.locator('input[name=length][value="3"]').uncheck();
    await mobile.locator('input[name=level][value="2"]').check();
-   assert.match(await mobile.locator('#targetReserve').innerText(),/993 tirages différents/);
+   assert.match(await mobile.locator('#targetReserve').innerText(),/1[\s\u00a0\u202f]?079 tirages différents/);
   };
   await configure();await checkFit();
-  await mobile.screenshot({path:'/tmp/defi-v17-'+device.replace(/[^a-z0-9]+/gi,'-')+'-parametres.png',fullPage:true});
+  await mobile.screenshot({path:'/tmp/defi-v18-'+device.replace(/[^a-z0-9]+/gi,'-')+'-parametres.png',fullPage:true});
   const seen=new Set();
   for(let i=0;i<5;i++){
    if(i===3){await mobile.reload();await mobile.waitForFunction(()=>!document.querySelector('#start').disabled);await configure();}
@@ -108,7 +111,7 @@ const fs=require('node:fs');
    const answer=await mobile.evaluate(()=>{const m=DefiMoteur.init(LEXIQUE,TIRAGES,NIVEAUX),letters=[...document.querySelectorAll('.tile')].map(t=>t.textContent.toLowerCase()).join('');return [...m.solve(letters,[4],false,2).values()][0][0];});
    await mobile.locator('#entry').fill(answer);await mobile.getByRole('button',{name:'Vérifier',exact:true}).tap();
    assert.ok((await mobile.locator('#score').innerText()).startsWith('1 /'));
-   if(i===0)await mobile.screenshot({path:'/tmp/defi-v17-'+device.replace(/[^a-z0-9]+/gi,'-')+'-jeu.png',fullPage:true});
+   if(i===0)await mobile.screenshot({path:'/tmp/defi-v18-'+device.replace(/[^a-z0-9]+/gi,'-')+'-jeu.png',fullPage:true});
    if(await mobile.locator('#finish').isVisible())await mobile.locator('#finish').tap();
    await mobile.locator('#settings').tap();await checkFit();
   }
@@ -119,7 +122,7 @@ const fs=require('node:fs');
  const integration=await browser.newPage();
  await integration.route('https://portail-test.invalid/**',async route=>{
   const url=new URL(route.request().url());
-  if(url.pathname==='/version.json')return route.fulfill({json:{pages:{'defi-lettres/defi-lettres.html':{build:'20261225-08',integrated:true}}}});
+  if(url.pathname==='/version.json')return route.fulfill({json:{pages:{'defi-lettres/defi-lettres.html':{build:'20261226-01',integrated:true}}}});
   if(url.pathname==='/index.html')return route.fulfill({contentType:'text/html',body:'<h1>Portail test</h1>'});
   const name=url.pathname.split('/').pop();
   const file=path.resolve(__dirname,name);

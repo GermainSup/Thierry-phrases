@@ -6,8 +6,10 @@ Modifications : sélection des formes utilisables de 2 à 7 lettres (ligatures c
 comme deux lettres), exclusion des noms propres, sigles, symboles, abréviations
 typographiques et affixes, graphies réservées à l’inversion interrogative,
 abréviations sans voyelle et lettres isolées, dédoublonnage et sélection de tirages fréquents.
-Classement des niveaux : fréquence cumulée des formes par lemme, sélection cumulative
-(et correspondance entre chaque forme et son niveau minimum).
+Classement des niveaux : sélection cumulative inspirée de la Liste orthographique du primaire québécois
+(Ministère de l’Éducation, document de référence 2019, ISBN 978-2-550-84882-0) et de la fréquence du lemme
+et de la graphie dans Grammalecte. Source pédagogique indiquée dans README.md et construire_lexique.py.
+Le document du ministère n’est pas redistribué.
 Voir construire_lexique.py pour reproduire les fichiers lexique.js et niveaux.js.
 Les fichiers lexique.js et niveaux.js sont eux-mêmes distribués sous MPL-2.0 ; texte de licence
 fourni dans MPL-2.0.txt et disponible à https://www.mozilla.org/MPL/2.0/.
