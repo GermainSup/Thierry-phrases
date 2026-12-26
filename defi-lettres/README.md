@@ -1,4 +1,4 @@
-# Le défi des lettres — V1.7 (essai)
+# Le défi des lettres — V1.8 (essai)
 
 Module HTML, CSS et JavaScript pour le portail éducatif de Thierry.
 Aucun serveur, compte, abonnement ni API n'est requis pour jouer après téléchargement. Les définitions facultatives utilisent le Wiktionnaire français via Internet.
@@ -17,10 +17,10 @@ Le lexique est distribué avec le jeu.
 6. Cliquer sur un mot réussi ou manqué : la définition française est consultée dans une fenêtre, avec les variantes accentuées et le lien source. La consultation met le chronomètre en pause et ne modifie pas le score.
 7. Revenir aux paramètres depuis la partie ou les résultats. Une partie en cours est abandonnée seulement après confirmation, sans enregistrer de nouveau résultat.
 
-8. Choisir un niveau de difficulté (2 à 5 ; niveau 1 retiré) : 1 500 / 4 000 / 10 000 / 20 902 mots de base, soit 6 253 / 15 693 / 35 292 / 64 366 formes admises. Les niveaux sont cumulatifs et classés selon la fréquence d'usage des lemmes dans Grammalecte (pas une liste scolaire officielle).
+8. Choisir un niveau (2 à 5 ; niveau 1 retiré). Les niveaux cumulatifs représentent 2 205 / 4 385 / 10 104 / 20 902 lemmes, avec 5 800 / 11 424 / 31 972 / 64 366 formes admissibles de 2 à 7 lettres. Le niveau 2 s'inspire de la liste orthographique du primaire québécois (six années, ministère, 2019) : entrées attestées et formes de genre, nombre et conjugaison usuelles. Les niveaux 3 et 4 ajoutent les formes selon la fréquence de chaque graphie et du lemme dans Grammalecte ; le niveau 5 conserve le lexique complet. Voir construire_lexique.py pour les critères précis. Il s'agit d'un classement pédagogique adapté au jeu, non d'une liste scolaire officielle.
 9. L'objectif (total et par longueur) est calculé avant le départ pour le tirage réservé. En mode automatique, Autre tirage crée un nouvel objectif sans révéler les lettres.
 
-10. Au niveau 2, avec PARTE, 11 mots ciblés sont disponibles. Un mot du lexique complet respectant les règles, comme râpe, qui est hors de ce niveau, est reconnu comme bonus. Le bonus est affiché séparément, sans affecter le pourcentage. Après 100 % du niveau, il est possible de continuer jusqu'à la fin du temps ou de trouver tous les mots du lexique complet.
+10. Au niveau 2, avec PARTE, 12 mots ciblés sont disponibles. Un mot du lexique complet respectant les règles, comme réât ou râpe, qui est hors de ce niveau, est reconnu comme bonus. Le bonus est affiché séparément, sans affecter le pourcentage. Après 100 % du niveau, il est possible de continuer jusqu'à la fin du temps ou de trouver tous les mots du lexique complet.
 11. Le tirage automatique utilise les ensembles distincts du lexique complet qui donnent au moins deux mots du niveau choisi, toutes les longueurs sélectionnées confondues, sans compter les bonus. Chaque ensemble est proposé une seule fois par cycle, dans un ordre aléatoire. Le nombre d’ensembles disponibles s’affiche; la réserve est mémorisée par navigateur si le stockage local est disponible. Les tirages réservés (y compris Autre tirage) sont comptés dans le cycle. Seuls 5, 6 ou 7 lettres sont proposées. Certaines longueurs cochées peuvent n’avoir aucun mot ciblé, mais le total est toujours d’au moins deux. Le tirage manuel est bloqué si ce minimum n’est pas atteint. Les réserves sont distinctes selon le mode d’accents, qui peut changer le nombre de graphies admissibles.
 12. Le bouton Retour au portail est désactivé tant que le paramètre `integrated` de la fiche du module dans version.json n'est pas vrai. Il sera activé lors de l'intégration au portail éducatif.
 
@@ -31,9 +31,12 @@ Le dossier `defi-lettres/` doit être conservé tel quel à la racine du portail
 Le lien du portail cible `defi-lettres/defi-lettres.html`. Les modifications du
 portail (index.html et version.json) sont préparées à part sur une branche d'essai.
 Les données d'historique sont stockées uniquement dans le navigateur (localStorage),
-si ce dernier le permet. Elles peuvent être effacées depuis les paramètres.
+si ce dernier le permet. Les anciens résultats restent affichés, mais ne sont pas comparés aux résultats du nouveau barème. Les cycles de tirage sont renouvelés. L’historique peut être effacé depuis les paramètres.
 
-## Dictionnaire
+## Dictionnaire et référence pédagogique
+
+Liste orthographique, Document de référence, Ministère de l’Éducation et de l’Enseignement supérieur du Québec, 2019, ISBN 978-2-550-84882-0, pages imprimées 11 à 48. [Document source](https://cdn-contenu.quebec.ca/cdn-contenu/education/pfeq/primaire/Liste-orthographique-document-reference.pdf). Le script de construction utilise les entrées pour sélectionner les formes Grammalecte ; il ne distribue pas le document.
+
 Grammalecte 7.7, © Olivier R. / Dicollecte, MPL-2.0. Voir LICENCE-LEXIQUE.txt
 et MPL-2.0.txt. Le lexique représente un extrait de 64 366 formes graphiques
 de 2 à 7 lettres (ligatures comptées comme deux), filtrées pour les règles du jeu.

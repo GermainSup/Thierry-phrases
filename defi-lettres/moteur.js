@@ -1,4 +1,4 @@
-/* Moteur du défi des lettres, V1.7. */
+/* Moteur du défi des lettres, V1.8. */
 (function(root){
 'use strict';
 const fold=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae');

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "pages": {
     "index.html": {
       "version": "V3.15",
@@ -54,8 +54,8 @@
       "build": "20261208-06"
     },
     "defi-lettres/defi-lettres.html": {
-      "version": "V1.7",
-      "build": "20261225-08",
+      "version": "V1.8",
+      "build": "20261226-01",
       "integrated": false
     }
   }

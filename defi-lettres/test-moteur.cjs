@@ -29,6 +29,19 @@ for(let level=2;level<=5;level++){
 }
 const easy=E.solve(letters,lengths,false,2);
 assert.ok(!easy.has('reat'));
+assert.equal(easy.size,12);
+for(const w of ['chat','pomme','tarte','rat','prêt','près','aime','aimais','aimera'])assert.equal(E.minLevel.get(w),2,w);
+for(const w of ['aimât','prêta','réât','épar','épart','are','pâtre','gémie'])assert.ok(E.minLevel.get(w)>2,w);
+assert.equal(E.minLevel.get('aimât'),4);assert.equal(E.minLevel.get('réât'),5);
+for(const [level,forms] of [[2,5800],[3,11424],[4,31972],[5,64366]]){
+ assert.equal([...E.minLevel.values()].filter(x=>x<=level).length,forms);
+ assert.equal(NIVEAUX.levels.find(l=>l.level===level).forms,forms);
+}
+for(const strict of [false,true]){
+ const full=E.solve('aimat',[5],strict,5),target=E.solve('aimat',[5],strict,2);
+ assert.equal(E.validate('aimât','aimat',[5],strict,target,new Map(),new Map(),full).type, 'bonus');
+}
+
 const easyAccepted=new Map(),easyBonus=new Map();
 const bonus=E.validate('réât',letters,lengths,false,easy,easyAccepted,easyBonus,solutions);
 assert.equal(bonus.type,'bonus');easyBonus.set(bonus.key,bonus.word);
@@ -51,7 +64,7 @@ console.log([...solutions.values()].map(v=>v.join('/')).sort().join(', '));
 // La totalité de la réserve est vérifiée contre le solveur, dans les deux modes d’accents.
 const sig=DefiMoteur.signature;
 assert.equal(E.draw(4,[3,4],false,2),null);
-for(const [n,expected,strict] of [[5,993,false],[5,1157,true]]){
+for(const [n,expected,strict] of [[5,1079,false],[5,1224,true]]){
  const saved=new Map(),storage={load:k=>saved.get(k),save:(k,v)=>saved.set(k,[...v])};
  let engine=DefiMoteur.init(LEXIQUE,TIRAGES,NIVEAUX,storage);
  const pool=new Set(engine.drawPool(n,[4],2,strict));assert.equal(pool.size,expected);
