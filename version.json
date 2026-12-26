@@ -54,8 +54,8 @@
       "build": "20261208-06"
     },
     "defi-lettres/defi-lettres.html": {
-      "version": "V1.5",
-      "build": "20261225-06",
+      "version": "V1.6",
+      "build": "20261225-07",
       "integrated": true
     }
   }
