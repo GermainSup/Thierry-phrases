@@ -1,10 +1,11 @@
 # Aide rapide
 
 Choisis 5, 6 ou 7 lettres pour le tirage, une ou plusieurs longueurs de mots,
-la durée, les accents et les indices. Commence la partie et saisis les mots
+la durée et le mode d’accents. Commence la partie et saisis les mots
 au clavier ou en touchant les tuiles. Vérifie chacun avec Entrée ou Vérifier.
 Consulte le Rappel des règles en tout temps, puis ferme-le pour reprendre.
 À la fin, examine tes réponses, tes erreurs et les mots que tu as manqués.
+Aucun indice n’est proposé. Une lettre absente ou utilisée trop de fois est identifiée dans le message de refus.
 Pour des manches comparables, conserve les mêmes paramètres.
 
 Clique sur un mot réussi ou manqué pour consulter sa définition (Internet nécessaire).

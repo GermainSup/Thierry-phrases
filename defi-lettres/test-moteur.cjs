@@ -9,7 +9,12 @@ assert.equal(E.validate('paré',letters,lengths,false,solutions,found).type,'dup
 assert.equal(E.validate('pàre',letters,lengths,false,solutions,new Map()).type,'error');
 assert.equal(E.validate('paré',letters,lengths,true,strict,new Map()).type,'valid');
 assert.equal(E.validate('parte',letters,[2,3,4],false,solutions,new Map()).type,'error');
-assert.equal(E.validate('tarte',letters,lengths,false,solutions,new Map()).type,'error');
+assert.equal(E.validate('tarte',letters,lengths,false,solutions,new Map()).message,'La lettre T est utilisée trop de fois dans ce mot.');
+for(const mode of [false,true]){
+ const found=new Map(), solutions=E.solve('prets',[3,4],mode);
+ for(const word of ['prêt','pré','près']){const r=E.validate(word,'prets',[3,4],mode,solutions,found);assert.equal(r.type,'valid',word);found.set(r.key,r.word);}
+ assert.equal(E.validate('près','preta',[3,4],mode,E.solve('preta',[3,4],mode),new Map()).message,'La lettre S est absente du tirage.');
+}
 assert.equal(E.validate('tarte','tarte',[5],false,E.solve('tarte',[5],false),new Map()).type,'valid');
 assert.equal(E.validate('ta','tarte',[2],false,E.solve('tarte',[2],false),new Map()).type,'valid');
 assert.equal(E.validate('cœur','coeur',[5],true,E.solve('coeur',[5],true),new Map()).type,'valid');

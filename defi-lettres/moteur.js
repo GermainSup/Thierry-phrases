@@ -1,4 +1,4 @@
-/* Moteur du défi des lettres, V1.6. */
+/* Moteur du défi des lettres, V1.7. */
 (function(root){
 'use strict';
 const fold=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae');
@@ -105,7 +105,7 @@ function init(words,seeds,difficulty,drawStorage={}){
   const w=clean(raw);if(!w)return {type:'empty',message:'Inscris un mot.'};
   const n=fold(w);if(!/^[a-z]+$/.test(n)||!/^\p{L}+$/u.test(w))return {type:'error',message:'Utilise seulement des lettres, sans espace ni trait d’union.'};
   if(!lengths.includes(n.length))return {type:'error',message:'La longueur de ce mot n’est pas sélectionnée.'};
-  let t=letters;for(const c of n){const i=t.indexOf(c);if(i<0)return {type:'error',message:'Cette lettre manque ou est utilisée trop de fois.'};t=t.slice(0,i)+t.slice(i+1);}
+  let t=letters;for(const c of n){const i=t.indexOf(c);if(i<0)return {type:'error',message:letters.includes(c)?'La lettre '+c.toUpperCase()+' est utilisée trop de fois dans ce mot.':'La lettre '+c.toUpperCase()+' est absente du tirage.'};t=t.slice(0,i)+t.slice(i+1);}
   const k=strict?w:n;
   // La seule source d’admission est la liste des graphies réellement présentes
   // dans Grammalecte. Une saisie sans accents peut désigner une graphie attestée,
