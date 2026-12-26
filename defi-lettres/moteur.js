@@ -1,4 +1,4 @@
-/* Moteur du défi des lettres, V1.5. */
+/* Moteur du défi des lettres, V1.6. */
 (function(root){
 'use strict';
 const fold=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae');
@@ -21,33 +21,56 @@ function init(words,seeds,difficulty,drawStorage={}){
   for(const v of found.values())v.sort(compare);
   return found;
  }
- // Chaque combinaison de lettres du lexique complet apparaît une seule fois.
- // Le niveau impose seulement l'existence d'au moins un mot ciblé.
- const minimumBySignature=new Map(), availability=new Map(), signaturesByLength=new Map();
+ // Deux mots ciblés au minimum, en comptant les graphies selon le mode
+ // d'accents. Chaque ensemble de lettres intervient une fois dans la réserve.
+ const pairsBySignature=new Map(), availability=new Map(), signaturesByLength=new Map();
+ function addPair(pair,i,value){
+  if(value<pair[i]){pair[i+1]=pair[i];pair[i]=value;}
+  else if(value<pair[i+1])pair[i+1]=value;
+ }
  for(const [key,variants] of index){
-  minimumBySignature.set(key,Math.min(...variants.map(w=>minLevel.get(w))));
+  const pair=new Uint8Array(4).fill(6),grouped=new Map();
+  for(const w of variants){
+   const l=minLevel.get(w),k=fold(w);
+   addPair(pair,2,l);
+   grouped.set(k,Math.min(grouped.get(k)||6,l));
+  }
+  for(const l of grouped.values())addPair(pair,0,l);
+  pairsBySignature.set(key,pair);
   if(!signaturesByLength.has(key.length))signaturesByLength.set(key.length,[]);
   signaturesByLength.get(key.length).push(key);
  }
- // Les signatures sont déjà triées : supprimer une lettre conserve cet ordre.
- // Mémoïser la difficulté minimale par longueur de mot évite de résoudre
- // toutes les combinaisons à chaque changement de paramètres.
+ // Pour chaque longueur, retenir les deux niveaux minimaux d'admission de
+ // groupes distincts (facultatif) ou de graphies distinctes (strict).
+ // Les sous-ensembles sont dédoublonnés, y compris les lettres répétées.
  function minima(key){
   if(availability.has(key))return availability.get(key);
-  const levels=new Uint8Array(key.length+1).fill(6);
-  levels[key.length]=minimumBySignature.get(key)||6;
-  if(key.length>2)for(let i=0;i<key.length;i++){
-   if(i&&key[i]===key[i-1])continue;
-   const sub=minima(key.slice(0,i)+key.slice(i+1));
-   for(let len=2;len<key.length;len++)if(sub[len]<levels[len])levels[len]=sub[len];
+  const levels=new Uint8Array((key.length+1)*4).fill(6),used=new Set();
+  for(let mask=1;mask<(1<<key.length);mask++){
+   let sub='';for(let i=0;i<key.length;i++)if(mask&(1<<i))sub+=key[i];
+   if(sub.length<2||used.has(sub))continue;used.add(sub);
+   const pair=pairsBySignature.get(sub);if(!pair)continue;
+   const i=sub.length*4;
+   addPair(levels,i,pair[0]);addPair(levels,i,pair[1]);
+   addPair(levels,i+2,pair[2]);addPair(levels,i+2,pair[3]);
   }
   availability.set(key,levels);return levels;
  }
  const pools=new Map(), cycles=new Map();
- function poolKey(n,lengths,level){return [n,[...new Set(lengths)].sort((a,b)=>a-b).join(','),level].join('|');}
- function drawPool(n,lengths,level=5){
-  const key=poolKey(n,lengths,level);
-  if(!pools.has(key))pools.set(key,(signaturesByLength.get(n)||[]).filter(s=>lengths.some(len=>minima(s)[len]<=level)));
+ function poolKey(n,lengths,level,strict=false){return [n,[...new Set(lengths)].sort((a,b)=>a-b).join(','),level,strict?'strict':'optional'].join('|');}
+ function drawPool(n,lengths,level=5,strict=false){
+  if(![5,6,7].includes(n))return [];
+  const key=poolKey(n,lengths,level,strict),offset=strict?2:0,uniqueLengths=[...new Set(lengths)];
+  if(!pools.has(key))pools.set(key,(signaturesByLength.get(n)||[]).filter(s=>{
+   const levels=minima(s);let count=0;
+   for(const len of uniqueLengths){
+    const i=len*4+offset;
+    if(levels[i]<=level)count++;
+    if(levels[i+1]<=level)count++;
+    if(count>=2)return true;
+   }
+   return false;
+  }));
   return pools.get(key);
  }
  function shuffle(a){
@@ -55,7 +78,7 @@ function init(words,seeds,difficulty,drawStorage={}){
   return a;
  }
  function draw(n,lengths,strict,level=5){
-  const pool=drawPool(n,lengths,level), key=poolKey(n,lengths,level);
+  const pool=drawPool(n,lengths,level,strict), key=poolKey(n,lengths,level,strict);
   if(!pool.length)return null;
   let state=cycles.get(key);
   if(!state){

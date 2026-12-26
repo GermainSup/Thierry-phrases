@@ -37,34 +37,53 @@ const accented=E.validate('raté',letters,lengths,true,level3Strict,new Map(),ne
 const r=E.validate('râpe',letters,lengths,false,easy,new Map(),easyBonus,solutions);assert.equal(r.type,'bonus');easyBonus.set(r.key,r.word);
 assert.equal(E.validate('râpé',letters,lengths,false,easy,new Map(),easyBonus,solutions).type,'duplicate');
 
-for(let n=4;n<=7;n++)for(const lens of [[2],[3],[4],[n],Array.from({length:n-1},(_,i)=>i+2)])for(const strict of [false,true])for(let level=2;level<=5;level++){
- const d=E.draw(n,lens,strict,level);assert.equal(d.letters.length,n);assert.ok(d.solutions.size);for(const [key,variants] of d.solutions){assert.ok(lens.includes(DefiMoteur.fold(key).length));for(const w of variants)assert.ok(E.minLevel.get(w)<=level);}
+for(let n=5;n<=7;n++)for(const lens of [[2],[3],[4],[n],Array.from({length:n-1},(_,i)=>i+2)])for(const strict of [false,true])for(let level=2;level<=5;level++){
+ const d=E.draw(n,lens,strict,level);assert.equal(d.letters.length,n);assert.ok(d.solutions.size>=2);for(const [key,variants] of d.solutions){assert.ok(lens.includes(DefiMoteur.fold(key).length));for(const w of variants)assert.ok(E.minLevel.get(w)<=level);}
 }
 console.log('Tests moteur réussis :',found.size,'mots du joueur,',9/solutions.size*100,'%');
 console.log([...solutions.values()].map(v=>v.join('/')).sort().join(', '));
 
-// Toute la réserve, pas seulement les mots de base ou les tirages présélectionnés.
+// La totalité de la réserve est vérifiée contre le solveur, dans les deux modes d’accents.
 const sig=DefiMoteur.signature;
-for(const [n,expected] of [[4,372],[5,2297]]){
+assert.equal(E.draw(4,[3,4],false,2),null);
+for(const [n,expected,strict] of [[5,993,false],[5,1157,true]]){
  const saved=new Map(),storage={load:k=>saved.get(k),save:(k,v)=>saved.set(k,[...v])};
  let engine=DefiMoteur.init(LEXIQUE,TIRAGES,NIVEAUX,storage);
- const pool=new Set(engine.drawPool(n,[4],2));assert.equal(pool.size,expected);
+ const pool=new Set(engine.drawPool(n,[4],2,strict));assert.equal(pool.size,expected);
  const seen=new Set();let last='';
  for(let i=0;i<expected;i++){
-  // Simule une fermeture/réouverture à mi-cycle et un changement du mode accents.
+  // Simule une fermeture/réouverture à mi-cycle.
   if(i===Math.floor(expected/2))engine=DefiMoteur.init(LEXIQUE,TIRAGES,NIVEAUX,storage);
-  const d=engine.draw(n,[4],i%2===0,2),key=sig(d.letters);
-  assert.ok(d.solutions.size>0);assert.ok(pool.has(key));assert.ok(!seen.has(key),'Tirage répété : '+key);
+  const d=engine.draw(n,[4],strict,2),key=sig(d.letters);
+  assert.ok(d.solutions.size>=2);assert.ok(pool.has(key));assert.ok(!seen.has(key),'Tirage répété : '+key);
   assert.equal(d.poolSize,expected);seen.add(key);last=key;
  }
  assert.deepEqual(seen,pool);
- const next=engine.draw(n,[4],false,2);assert.notEqual(sig(next.letters),last);
- // Vérification indépendante contre une résolution complète, pour tous les groupes disponibles.
- const brute=new Set([...new Set(LEXIQUE.map(sig).filter(s=>s.length===n))].filter(s=>engine.solve(s,[4],false,2).size));
+ const next=engine.draw(n,[4],strict,2);assert.notEqual(sig(next.letters),last);
+ const brute=new Set([...new Set(LEXIQUE.map(sig).filter(s=>s.length===n))].filter(s=>engine.solve(s,[4],strict,2).size>=2));
  assert.deepEqual(pool,brute);
- console.log('Niveau 2 :',n,'lettres, mots de 4 lettres :',seen.size,'tirages uniques, cycle et reprise vérifiés.');
+ console.log('Niveau 2 :',n,'lettres, mots de 4 lettres, accents',strict?'stricts :':'facultatifs :',seen.size,'tirages uniques, cycle et reprise vérifiés.');
 }
-
+// Tester chaque sous-ensemble de longueurs, pour tous les niveaux et modes.
+let configs=0,smallest=Infinity;
+for(let n=5;n<=7;n++)for(let mask=1;mask<(1<<(n-1));mask++){
+ const lens=Array.from({length:n-1},(_,i)=>i+2).filter((_,i)=>mask&(1<<i));
+ for(let level=2;level<=5;level++)for(const strict of [false,true]){
+  const d=E.draw(n,lens,strict,level);
+  assert.ok(d && d.solutions.size>=2,JSON.stringify({n,lens,level,strict}));
+  assert.ok(d.solutions.size===E.solve(d.letters,lens,strict,level).size);
+  smallest=Math.min(smallest,d.poolSize);configs++;
+ }
+}
+console.log(configs,'configurations admissibles vérifiées ; plus petite réserve :',smallest);
+// Vérifier la somme sur plusieurs longueurs et les mots bonus qui n'entrent pas dans le minimum.
+for(const [n,lens,level,strict] of [[5,[3,4],2,false],[6,[4,5],3,true],[7,[2,7],5,false]]){
+ const actual=new Set(E.drawPool(n,lens,level,strict));
+ const brute=new Set([...new Set(LEXIQUE.map(sig).filter(s=>s.length===n))].filter(s=>E.solve(s,lens,strict,level).size>=2));
+ assert.deepEqual(actual,brute);
+}
+assert.equal(E.solve('abbee',[4],false,2).size,1);
+assert.ok(!E.drawPool(5,[4],2,false).includes(sig('abbee')));
 // Une graphie absente ne peut jamais être affichée comme une orthographe attestée.
 assert.ok(!E.exact.has('pret'));assert.ok(!E.exact.has('rape'));
 const v=E.validate('pret',letters,lengths,false,easy,new Map(),new Map(),solutions);

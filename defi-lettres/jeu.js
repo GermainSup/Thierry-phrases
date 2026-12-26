@@ -4,8 +4,8 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
 const {fold,compare,init}=window.DefiMoteur;
 const storageKey='thierry.defi-lettres.v1.history';
-const drawStorageKey='thierry.defi-lettres.v1.4.tirages.';
-const drawStorage={load:key=>JSON.parse(localStorage.getItem(drawStorageKey+key)||'[]'),save:(key,used)=>localStorage.setItem(drawStorageKey+key,JSON.stringify(used))};
+const drawStorageKey='thierry.defi-lettres.v1.6.tirages.';
+const drawStorage={load:key=>JSON.parse(localStorage.getItem(drawStorageKey+key)||localStorage.getItem('thierry.defi-lettres.v1.4.tirages.'+key.split('|').slice(0,3).join('|'))||'[]'),save:(key,used)=>localStorage.setItem(drawStorageKey+key,JSON.stringify(used))};
 let engine=null, history=[], game=null, timer=null, preview=null;
 const levelNames=['','Ancien niveau','Courant','Intermédiaire','Avancé','Complet'];
 const availableLevels=[2,3,4,5];
@@ -23,9 +23,9 @@ function lengthOptions(reset=false){
  if(reset)old=[2,3,4];$('lengthChoices').replaceChildren();
  for(let i=2;i<=n;i++)choice($('lengthChoices'),'length',i,i+' lettres','checkbox',old.includes(i));
  if(!$('lengthChoices').querySelector(':checked'))$('lengthChoices').querySelector('input').checked=true;
- $('manual').placeholder='Ex. '+({4:'CHAT',5:'PARTE',6:'PLANTE',7:'POMMIER'}[n]);
+ $('manual').placeholder='Ex. '+({5:'PARTE',6:'PLANTE',7:'POMMIER'}[n]);
 }
-for(let n=4;n<=7;n++)choice($('letterChoices'),'letters',n,n+' lettres','radio',n===5);
+for(let n=5;n<=7;n++)choice($('letterChoices'),'letters',n,n+' lettres','radio',n===5);
 lengthOptions(true);
 for(const info of (window.NIVEAUX?.levels||[]).filter(info=>availableLevels.includes(info.level))){
  const l=el('label','choice'),i=el('input');i.type='radio';i.name='level';i.value=info.level;i.checked=info.level===2;
@@ -56,6 +56,7 @@ $('clearHistory').addEventListener('click',()=>{if(confirm('Effacer toutes les p
 historyRender();
 function config(){
  const n=Number(selected('letters')), lengths=[...document.querySelectorAll('input[name=length]:checked')].map(i=>Number(i.value)),duration=Number(selected('duration')),strict=selected('accents')==='strict',manual=selected('draw')==='manual',hints=$('hints').checked,level=Number(selected('level'));
+ if(![5,6,7].includes(n))throw Error('Sélectionne 5, 6 ou 7 lettres proposées.');
  if(!availableLevels.includes(level))throw Error('Sélectionne un niveau de difficulté de 2 à 5.');
  if(!lengths.length)throw Error('Sélectionne au moins une longueur de mot.');
  const letters=fold($('manual').value.replace(/\s/g,''));
@@ -77,9 +78,11 @@ function refreshPreview(force=false){
   const result=preview.result,total=result?.solutions.size||0;
   $('targetCount').textContent=total+' mot'+(total===1?'':'s')+' à trouver';
   $('targetBreakdown').textContent=cfg.lengths.map(n=>n+' lettres : '+[...(result?.solutions.keys()||[])].filter(k=>fold(k).length===n).length).join(' · ');
-  $('targetHelp').textContent=total?(cfg.manual?'Objectif exact pour ce tirage manuel.':'Tirage réservé : lettres révélées au départ. '+formatNumber(result.poolSize)+' ensembles possibles, sans répétition par cycle.'):(cfg.manual?'Aucun mot à ce niveau. Modifie les lettres, les longueurs ou le niveau.':'Aucun mot à ce niveau. Essaie un autre tirage ou un autre niveau.');
-  $('start').disabled=!total;return total?result:null;
- }catch(e){preview=null;$('targetCount').textContent='Objectif à déterminer';$('targetBreakdown').textContent='';$('targetHelp').textContent=e.message;$('start').disabled=true;return null;}
+  $('targetHelp').textContent=total>=2?(cfg.manual?'Objectif exact pour ce tirage manuel.':'Les lettres seront révélées au départ.'):(cfg.manual?'Il faut au moins 2 mots du niveau. Modifie les lettres ou choisis un tirage automatique.':'Aucun tirage offrant au moins 2 mots du niveau. Modifie les longueurs, le nombre de lettres ou le niveau.');
+  $('targetReserve').hidden=cfg.manual||!result;
+  $('targetReserve').textContent=!cfg.manual&&result?'Réserve totale : '+formatNumber(result.poolSize)+' tirages différents pour les paramètres sélectionnés (sans répétition par cycle).':'';
+  $('start').disabled=total<2;return total>=2?result:null;
+ }catch(e){preview=null;$('targetCount').textContent='Objectif à déterminer';$('targetBreakdown').textContent='';$('targetHelp').textContent=e.message;$('targetReserve').hidden=true;$('targetReserve').textContent='';$('start').disabled=true;return null;}
 }
 $('setup').addEventListener('change',e=>{refreshPreview();if(e.target.name==='level')historyRender();});
 $('manual').addEventListener('input',()=>refreshPreview());
@@ -88,7 +91,7 @@ function start(fresh=false){
  if(!engine)return;
  try{
   const cfg=config(),result=refreshPreview(fresh===true);
-  if(!result?.solutions.size)throw Error('Aucun mot possible pour ce tirage et ces longueurs. Essaie d’autres lettres ou un autre niveau.');
+  if(!result||result.solutions.size<2)throw Error('Il faut au moins deux mots du niveau pour commencer. Modifie les paramètres du tirage.');
   clearInterval(timer);game={...cfg,...result,fullSolutions:cfg.level===5?result.solutions:engine.solve(result.letters,cfg.lengths,cfg.strict,5),accepted:new Map(),bonuses:new Map(),rejected:[],errors:0,duplicates:0,hintsUsed:0,hintKeys:new Set(),started:Date.now(),paused:0,pauseStart:0,done:false};
   $('setup').hidden=true;$('game').hidden=false;$('entryArea').hidden=false;$('resultActions').hidden=true;$('banner').hidden=true;$('missedSection').hidden=true;
   $('tiles').replaceChildren();for(const c of game.letters){const tile=el('button','tile',c.toUpperCase());tile.type='button';tile.setAttribute('aria-label','Ajouter '+c.toUpperCase());tile.addEventListener('click',()=>{if(game.done)return;$('entry').value+=c;$('entry').focus();});$('tiles').append(tile);}
