@@ -7,7 +7,8 @@ const storageKey='thierry.defi-lettres.v1.history';
 const drawStorageKey='thierry.defi-lettres.v1.4.tirages.';
 const drawStorage={load:key=>JSON.parse(localStorage.getItem(drawStorageKey+key)||'[]'),save:(key,used)=>localStorage.setItem(drawStorageKey+key,JSON.stringify(used))};
 let engine=null, history=[], game=null, timer=null, preview=null;
-const levelNames=['','Débutant','Courant','Intermédiaire','Avancé','Complet'];
+const levelNames=['','Ancien niveau','Courant','Intermédiaire','Avancé','Complet'];
+const availableLevels=[2,3,4,5];
 const formatNumber=n=>n.toLocaleString('fr-CA');
 let localAvailable=true;
 let definitionRequest=null, definitionId=0, definitionReturn=null;
@@ -26,7 +27,7 @@ function lengthOptions(reset=false){
 }
 for(let n=4;n<=7;n++)choice($('letterChoices'),'letters',n,n+' lettres','radio',n===5);
 lengthOptions(true);
-for(const info of window.NIVEAUX?.levels||[]){
+for(const info of (window.NIVEAUX?.levels||[]).filter(info=>availableLevels.includes(info.level))){
  const l=el('label','choice'),i=el('input');i.type='radio';i.name='level';i.value=info.level;i.checked=info.level===2;
  const label=el('span','level-label','N'+info.level+' · '+levelNames[info.level]);
  label.append(el('small','',formatNumber(info.lemmas)+' mots de base'));
@@ -44,7 +45,7 @@ function historyRender(){
  const box=$('history');box.replaceChildren();$('clearHistory').disabled=!history.length;
  if(!history.length){box.append(el('p','empty',localAvailable?'Aucune partie enregistrée.':'Le navigateur ne permet pas l’enregistrement local.'));$('record').textContent='';return;}
  const t=el('table'), head=el('tr');['Date','Lettres','Niv.','Durée','Mots','Bonus','Réussite'].forEach(x=>head.append(el('th','',x)));const h=el('thead');h.append(head);t.append(h);const b=el('tbody');
- for(const r of history.slice(0,20)){const tr=el('tr');[new Date(r.date).toLocaleDateString('fr-CA'),r.letters.toUpperCase(),r.settings?.level||5,timeFormat(r.used),r.score+'/'+r.total,r.bonus||0,displayPct(r.pct)].forEach(s=>tr.append(el('td','',s)));b.append(tr);}
+ for(const r of history.slice(0,20)){const tr=el('tr');[new Date(r.date).toLocaleDateString('fr-CA'),r.letters.toUpperCase(),(r.settings?.level===1?'1 (ancien)':r.settings?.level||5),timeFormat(r.used),r.score+'/'+r.total,r.bonus||0,displayPct(r.pct)].forEach(s=>tr.append(el('td','',s)));b.append(tr);}
  t.append(b);box.append(t);
  const level=Number(selected('level')||2),same=history.filter(r=>(r.settings?.level||5)===level);
  const best=same.reduce((a,b)=>!a||b.pct>a.pct?b:a,null);
@@ -55,7 +56,7 @@ $('clearHistory').addEventListener('click',()=>{if(confirm('Effacer toutes les p
 historyRender();
 function config(){
  const n=Number(selected('letters')), lengths=[...document.querySelectorAll('input[name=length]:checked')].map(i=>Number(i.value)),duration=Number(selected('duration')),strict=selected('accents')==='strict',manual=selected('draw')==='manual',hints=$('hints').checked,level=Number(selected('level'));
- if(!level)throw Error('Sélectionne un niveau de difficulté.');
+ if(!availableLevels.includes(level))throw Error('Sélectionne un niveau de difficulté de 2 à 5.');
  if(!lengths.length)throw Error('Sélectionne au moins une longueur de mot.');
  const letters=fold($('manual').value.replace(/\s/g,''));
  if(manual&&(!/^[a-z]+$/.test(letters)||letters.length!==n))throw Error('Inscris exactement '+n+' lettres (les espaces sont facultatifs).');
@@ -137,7 +138,7 @@ function add(e){
   const isBonus=result.type==='bonus',map=isBonus?game.bonuses:game.accepted;
   map.set(result.key,result.word);
   const reached=game.accepted.size===game.solutions.size;
-  showMessage('feedback',(isBonus?'⭐ Bravo ! Mot bonus : ':'Bravo ! ')+result.word+(result.variants.length>1&&!game.strict?' ('+result.variants.join(' / ')+')':'')+' ✓'+(reached&&game.fullSolutions.size>game.accepted.size+game.bonuses.size?' · Objectif atteint ! Continue pour les bonus ou termine.':''),isBonus?'bonus':'ok');
+  showMessage('feedback',(isBonus?'⭐ Bravo ! Mot bonus : ':'Bravo ! ')+(result.corrected?'Graphie du lexique : ':'')+result.word+(result.variants.length>1&&!game.strict?' ('+result.variants.join(' / ')+')':'')+' ✓'+(reached&&game.fullSolutions.size>game.accepted.size+game.bonuses.size?' · Objectif atteint ! Continue pour les bonus ou termine.':''),isBonus?'bonus':'ok');
   $('entry').value='';$('hintText').textContent='';render();
   if(game.accepted.size+game.bonuses.size===game.fullSolutions.size){finish('Tous les mots trouvés !');return;}
  }else if(result.type==='duplicate'){game.duplicates++;showMessage('feedback',result.message,'err');}
@@ -199,17 +200,18 @@ function extractDefinitions(markup){
  }
  return groups;
 }
-function definitionRender(groups){
+function definitionRender(groups,missing=false){
  const content=$('definitionContent');content.replaceChildren();
  for(const group of groups){content.append(el('h3','',group.category));const list=el('ol','definition-list');for(const definition of group.definitions)list.append(el('li','',definition));content.append(list);}
- $('definitionStatus').textContent=groups.length?'':'Aucune définition française affichable pour cette graphie. Consulte l’entrée complète ci-dessous ; le mot peut néanmoins être valide dans le lexique du jeu.';
+ $('definitionStatus').textContent=groups.length?'Définition française trouvée dans le Wiktionnaire.':missing?'Aucune entrée trouvée dans le Wiktionnaire pour cette graphie. Aucune définition ne peut être confirmée.':'Aucune définition française affichable dans le Wiktionnaire pour cette graphie. Aucune définition ne peut être confirmée.';
 }
 async function lookupDefinition(word){
  const id=++definitionId;if(definitionRequest)definitionRequest.abort();definitionRequest=null;
  $('definitionTitle').textContent='Définition : '+word;$('definitionLink').href='https://fr.wiktionary.org/wiki/'+encodeURIComponent(word)+'#Français';
+ $('lexiconStatus').textContent=engine.exact.has(word)?'Grammalecte 7.7 : graphie présente dans le lexique du jeu.':'Grammalecte 7.7 : graphie non référencée dans le lexique du jeu.';
  $('definitionContent').replaceChildren();$('definitionStatus').textContent='Recherche dans le Wiktionnaire…';
  $('definitionChoices').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.word===word)));
- if(definitionCache.has(word)){definitionRender(definitionCache.get(word));return;}
+ if(definitionCache.has(word)){const cached=definitionCache.get(word);definitionRender(cached.groups,cached.missing);return;}
  const controller=new AbortController();definitionRequest=controller;
  const timeout=setTimeout(()=>controller.abort(),10000);
  try{
@@ -218,15 +220,15 @@ async function lookupDefinition(word){
   const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
   if(!response.ok)throw Error('Service non disponible');
   const data=await response.json();if(id!==definitionId||!$('definition').open)return;
-  if(data.error){definitionRender([]);return;}
-  const groups=extractDefinitions(data.parse?.text||'');definitionCache.set(word,groups);definitionRender(groups);
+  if(data.error){if(data.error.code!=='missingtitle')throw Error('Service non disponible');definitionCache.set(word,{groups:[],missing:true});definitionRender([],true);return;}
+  const groups=extractDefinitions(data.parse?.text||'');definitionCache.set(word,{groups,missing:false});definitionRender(groups);
  }catch(e){if(id===definitionId&&$('definition').open)$('definitionStatus').textContent='La définition n’a pas pu être chargée (connexion Internet ou service indisponible). Tu peux ouvrir l’entrée complète ci-dessous.';}
  finally{clearTimeout(timeout);if(definitionRequest===controller)definitionRequest=null;}
 }
 function openDefinition(variants,preferred,button){
  if(!game)return;if(!game.done){if(remainingMs()<=0)finish('Temps écoulé');else game.pauseStart=Date.now();}
  definitionReturn=button;
- const words=[...new Set(variants)];const choiceBox=$('definitionChoices');choiceBox.replaceChildren();choiceBox.hidden=words.length<2;
+ const words=[...new Set(variants)].filter(w=>engine.exact.has(w));if(!words.length){if(game&&!game.done&&game.pauseStart){game.paused+=Date.now()-game.pauseStart;game.pauseStart=0;tick();}return;}const choiceBox=$('definitionChoices');choiceBox.replaceChildren();choiceBox.hidden=words.length<2;
  for(const word of words){const b=el('button','secondary',word);b.type='button';b.dataset.word=word;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>lookupDefinition(word));choiceBox.append(b);}
  $('definition').showModal();$('closeDefinition').focus();lookupDefinition(words.includes(preferred)?preferred:words[0]);
 }

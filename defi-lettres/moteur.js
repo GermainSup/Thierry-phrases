@@ -1,4 +1,4 @@
-/* Moteur du défi des lettres, V1.4. */
+/* Moteur du défi des lettres, V1.5. */
 (function(root){
 'use strict';
 const fold=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae');
@@ -84,17 +84,23 @@ function init(words,seeds,difficulty,drawStorage={}){
   if(!lengths.includes(n.length))return {type:'error',message:'La longueur de ce mot n’est pas sélectionnée.'};
   let t=letters;for(const c of n){const i=t.indexOf(c);if(i<0)return {type:'error',message:'Cette lettre manque ou est utilisée trop de fois.'};t=t.slice(0,i)+t.slice(i+1);}
   const k=strict?w:n;
-  const target=solutions.get(k),all=fullSolutions.get(k);
-  if(!all||(!strict&&w!==n&&!all.includes(w))){
-   const exists=strict?exact.has(w):(w===n?normalized.has(n):exact.has(w));
-   return {type:'error',message:exists?'Ce mot figure dans le lexique complet, mais pas dans le niveau choisi.':'Ce mot ou cette orthographe ne figure pas dans le lexique.'};
+  // La seule source d’admission est la liste des graphies réellement présentes
+  // dans Grammalecte. Une saisie sans accents peut désigner une graphie attestée,
+  // mais ne devient jamais elle-même une nouvelle entrée du lexique.
+  const all=(fullSolutions.get(k)||[]).filter(v=>exact.has(v)&&(strict?v===w:fold(v)===n));
+  const target=(solutions.get(k)||[]).filter(v=>all.includes(v));
+  const exactMatch=exact.has(w)&&all.includes(w);
+  const alias=!strict&&w===n&&all.length>0;
+  if(!exactMatch&&!alias){
+   const exists=exact.has(w)||(!strict&&w===n&&normalized.has(n));
+   return {type:'error',message:exists?'Ce mot n’est pas admis pour ce tirage.':'Ce mot ou cette orthographe ne figure pas dans le lexique Grammalecte 7.7 utilisé par le jeu.'};
   }
   if(accepted.has(k)||bonuses.has(k))return {type:'duplicate',message:'Tu as déjà trouvé cette combinaison !'};
   // En accents facultatifs, le groupe normalisé est unique : s'il contient une
-  // graphie du niveau, il contribue à l'objectif, quelle que soit la variante valide.
-  const preferred=target||all;
-  const word=preferred.includes(w)||w!==n&&all.includes(w)?w:preferred[0];
-  return {type:target?'valid':'bonus',key:k,word,variants:target?[...new Set([...target,word])]:all};
+  // graphie du niveau, il contribue à l'objectif.
+  const preferred=target.length?target:all;
+  const word=exactMatch?w:preferred[0];
+  return {type:target.length?'valid':'bonus',key:k,word,corrected:word!==w,variants:target.length?[...new Set([...target,word])]:all};
  }
  return {solve,draw,drawPool,validate,exact,normalized,minLevel};
 }
