@@ -53,7 +53,7 @@ const fs=require('node:fs');
  assert.equal((await page.locator('#score').innerText()).split(' / ')[0],'9');
  await page.locator('#entry').fill('paré');await page.locator('#entry').press('Enter');assert.ok((await page.locator('#feedback').innerText()).includes('déjà'));
  await page.locator('#entry').fill('tarte');await page.locator('#entry').press('Enter');assert.equal(await page.locator('#errors').innerText(),'1');assert.match(await page.locator('#feedback').innerText(),/La lettre T est utilisée trop de fois/);
- await page.locator('#rulesBtn').click();assert.ok(await page.locator('#rules').isVisible());const clock=await page.locator('#clock').innerText();await page.waitForTimeout(1300);assert.equal(await page.locator('#clock').innerText(),clock);await page.locator('#closeRules').click();
+ await page.locator('#rulesBtn').click();assert.ok(await page.locator('#rules').isVisible());assert.ok(await page.locator('#technicalRules').isVisible());assert.equal(await page.locator('#technicalRules tbody tr').count(),6);assert.match(await page.locator('#technicalRules').innerText(),/Navigation privée : à éviter/);const clock=await page.locator('#clock').innerText();await page.waitForTimeout(1300);assert.equal(await page.locator('#clock').innerText(),clock);await page.locator('#closeRules').click();
  await page.locator('#accepted').getByRole('button',{name:'Définition : râpe',exact:true}).click();
  await page.locator('#definitionContent li').first().waitFor();assert.ok(await page.locator('#definition').isVisible());
  assert.ok(!(await page.locator('#definitionContent').innerText()).includes('Non français'));
@@ -115,14 +115,14 @@ const fs=require('node:fs');
    if(await mobile.locator('#finish').isVisible())await mobile.locator('#finish').tap();
    await mobile.locator('#settings').tap();await checkFit();
   }
-  await mobile.locator('#rulesBtn').tap();assert.ok(await mobile.locator('#rules').isVisible());await mobile.locator('#closeRules').tap();
+  await mobile.locator('#rulesBtn').tap();assert.ok(await mobile.locator('#rules').isVisible());assert.ok(await mobile.locator('#technicalRules').isVisible());assert.ok(await mobile.locator('#rules').evaluate(d=>d.scrollWidth<=d.clientWidth+2));await mobile.locator('#closeRules').tap();
   assert.deepEqual(mobileErrors,[]);await context.close();console.log('Tests tactiles et format écran :',device,'réussis.');
  }
 
  const integration=await browser.newPage();
  await integration.route('https://portail-test.invalid/**',async route=>{
   const url=new URL(route.request().url());
-  if(url.pathname==='/version.json')return route.fulfill({json:{pages:{'defi-lettres/defi-lettres.html':{build:'20261226-01',integrated:true}}}});
+  if(url.pathname==='/version.json')return route.fulfill({json:{pages:{'defi-lettres/defi-lettres.html':{build:'20261228-01',integrated:true}}}});
   if(url.pathname==='/index.html')return route.fulfill({contentType:'text/html',body:'<h1>Portail test</h1>'});
   const name=url.pathname.split('/').pop();
   const file=path.resolve(__dirname,name);

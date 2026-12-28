@@ -1,8 +1,12 @@
-# Le défi des lettres — V1.8 (essai)
+# Le défi des lettres — V1.9 (essai)
 
 Module HTML, CSS et JavaScript pour le portail éducatif de Thierry.
 Aucun serveur, compte, abonnement ni API n'est requis pour jouer après téléchargement. Les définitions facultatives utilisent le Wiktionnaire français via Internet.
 Le lexique est distribué avec le jeu.
+
+## Fonctionnement technique et navigation privée
+Le lexique (64 366 formes), son classement par niveau et les fichiers du jeu sont chargés dans le navigateur. Les deux fichiers de données représentent environ 830 Ko. Le calcul des combinaisons et la validation des mots ne nécessitent pas de réseau après chargement. La consultation de nouvelles définitions exige Internet. Le cache du navigateur ne garantit pas que la page GitHub pourra être ouverte ou rechargée hors connexion ; aucune installation hors connexion n'est prévue.
+L'historique et les cycles de tirage utilisent le stockage local du navigateur, sans synchronisation entre appareils ou profils. La navigation normale est recommandée pour les exercices suivis : la navigation privée peut limiter le stockage local et efface généralement ces données à la fermeture de la session privée. Les données peuvent aussi être perdues si le stockage du site est effacé ou libéré. Ces précisions figurent à la section 11 du Rappel des règles.
 
 ## Essai sous Windows
 1. Extraire **tout** le fichier ZIP dans un dossier.

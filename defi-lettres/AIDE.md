@@ -20,3 +20,6 @@ Le tirage automatique choisit sans répétition dans la réserve de combinaisons
 Seules les graphies du lexique Grammalecte 7.7 sont reconnues. En accents facultatifs, le jeu affiche la graphie réellement référencée. Il indique séparément si une définition est disponible dans le Wiktionnaire.
 
 Si un tirage manuel ne permet pas de trouver deux mots du niveau, modifie les lettres ou choisis le tirage automatique. Le nombre de tirages de la réserve n’est pas le nombre de mots à trouver dans la prochaine partie.
+
+## Connexion Internet et navigation privée
+Une fois le jeu chargé, le calcul et la validation des mots fonctionnent même si la connexion est interrompue. Une connexion est recommandée pour ouvrir ou recharger la page GitHub et nécessaire pour consulter de nouvelles définitions. La disponibilité du cache hors connexion n’est pas garantie. Évite la navigation privée pour conserver tes résultats et la mémoire des tirages entre les visites. Les données sont locales à chaque appareil et profil de navigateur ; elles peuvent être perdues si le stockage du site est effacé ou libéré. Voir la section 11 du Rappel des règles.
